@@ -1,0 +1,38 @@
+% ECML-PKDD submission -- Springer LNCS format (llncs.cls v2.26, splncs04.bst, from CTAN)
+% Compile:  pdflatex main && bibtex main && pdflatex main && pdflatex main   (or latexmk -pdf main)
+% Tables:   python paper/make_tables.py  (from the repository root) regenerates tables/*.tex from the results
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+\title{\todo{title}}
+\titlerunning{\todo{short title}}
+\author{Anonymous Authors}          % double-blind submission
+\authorrunning{Anonymous Authors}
+\institute{Anonymous Institution}
+\maketitle
+
+\begin{abstract}
+\todo{abstract, 150--250 words}
+\keywords{Semi-supervised learning \and Multimodal learning \and Self-supervised learning \and \todo{keywords}}
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/method}
+\input{sections/experimental_setup}
+\input{sections/results}
+\input{sections/ablation}
+\input{sections/conclusion}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}
