@@ -1,0 +1,40 @@
+% Draft 1 (2026-11-28), written following paper/STYLE.md. Numbers in the text must be checked against the generated
+% tables when the pending results (SimCLR pretraining, A1 on TRISTAR, ablation (i)) are available.
+
+\subsection{Quality of the Pretrained Representations}
+\label{sec:knn}
+With the aim to assess the quality of the representations learnt by our cross-modal pretraining, independently of
+the subsequent fine-tuning stage, we evaluate the frozen encoders of each modality via $k$-NN classification. More
+precisely, for each modality we extract the final CLS token of the test images and we assign them the label of
+their $k=5$ nearest labelled samples (5 per class, i.e., the labelled set of each split) according to the cosine
+similarity, with a similarity-weighted vote. We compare the encoders obtained with our pretraining (L1+L2+L3) with
+the ones obtained with the same pretraining without the cross-modal term (L1+L2), which corresponds to a SimCLR
+pretraining of each modality with exactly the same recipe and budget, and with the MAE encoders adopted by the
+competing approaches. Results are reported in Table~\ref{tab:knn}.
+
+\input{tables/knn_table}
+
+We can observe that the representations learnt by our pretraining are systematically more discriminative than the
+MAE ones, for all the modalities of the three benchmarks, with gains ranging from about 8 points (SAR on
+EuroSAT-MS-SAR) to more than 23 points (Depth on TRISTAR). \todo{comparison with SimCLR (L1+L2) when its
+pretraining is available: does the cross-modal term improve each single-modality encoder?} It is worth noting that
+these gains are obtained without exploiting any label during pretraining, which underlines the relevance of the
+cross-modal self-supervised stage when only few labelled samples are available.
+
+\subsection{Robustness to a Missing Modality}
+\label{sec:missing}
+In real-world scenarios, one of the two modalities may be unavailable at inference time (e.g., due to a sensor
+failure). To evaluate the behaviour of our framework in such a case, models trained with both modalities are
+evaluated on the test set when only one modality is available. The embedding of the missing modality is replaced by
+its average over the (unlabelled) training images, so that the classifier receives a neutral input for the missing
+branch. We compare the full framework with two variants from the ablation study: the one without pretraining and the
+one without the cross-modal loss in both stages. Table~\ref{tab:missing} reports the results obtained with 5
+labelled samples per class.
+
+\input{tables/missing_modality_table}
+
+\todo{discussion when all the variants are available. Current observations: on SUN RGB-D the full framework loses
+6--9 points when one modality is missing and remains better than the variant without pretraining with each single
+modality (RGB: 36.2 vs.\ 30.6); on EuroSAT-MS-SAR the MS modality carries most of the information (only MS: 78.0,
+only SAR: 64.5) and pretraining does not change the picture; on TRISTAR the drop is limited (Thermal only: 39.6 vs.\
+40.3 with both modalities).}

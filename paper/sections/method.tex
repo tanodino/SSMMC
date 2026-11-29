@@ -1,4 +1,19 @@
 \section{Method}
 \label{sec:method}
 % plan: problem statement and notation; cross-modal self-supervised pretraining (L1, L2, L3, cross-modal heads); fine-tuning with continual self-supervision (CE + 0.1 (L1+L2+L3)); multi-layer gated fusion; EMA; overview figure
+% Figure source: figures/framework_v3.py (repository root) -> paper/figures/framework.pdf
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/framework.pdf}
+  \caption{General overview of \todo{NAME}. (a) Self-supervised pretraining on unlabelled data: each modality is
+  processed by its own ViT encoder $E_m$, and the encoders are trained with two within-modality contrastive losses
+  ($\mathcal{L}_1$, $\mathcal{L}_2$) and a cross-modal contrastive loss ($\mathcal{L}_3$). (b) Semi-supervised
+  fine-tuning: the pretrained encoders are combined with a layer fusion module per modality and a linear classifier
+  trained with the cross-entropy loss on the labelled pairs, while the self-supervised losses of (a) are still
+  optimized on the unlabelled pairs. (c) Layer fusion module: the CLS tokens of the 3rd, 6th, 9th and 12th layers
+  are combined via independent sigmoid gates and layer dropout.}
+  \label{fig:framework}
+\end{figure}
+
 \todo{Method}
