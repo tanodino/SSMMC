@@ -16,8 +16,10 @@ competing approaches. Results are reported in Table~\ref{tab:knn}.
 
 We can observe that the representations learnt by our pretraining are systematically more discriminative than the
 MAE ones, for all the modalities of the three benchmarks, with gains ranging from about 8 points (SAR on
-EuroSAT-MS-SAR) to more than 23 points (Depth on TRISTAR). \todo{comparison with SimCLR (L1+L2) when its
-pretraining is available: does the cross-modal term improve each single-modality encoder?} It is worth noting that
+EuroSAT-MS-SAR) to more than 23 points (Depth on TRISTAR). \todo{comparison with SimCLR (L1+L2): only TRISTAR available for now (EuroSAT-MS-SAR and SUN RGB-D pretrainings
+running). On TRISTAR the cross-modal term improves both single-modality encoders (Depth: 41.6 vs.\ 40.1, Thermal:
+41.6 vs.\ 37.3) and reduces the variability over the splits; to be completed and rewritten when all the values are
+available.} It is worth noting that
 these gains are obtained without exploiting any label during pretraining, which underlines the relevance of the
 cross-modal self-supervised stage when only few labelled samples are available.
 
