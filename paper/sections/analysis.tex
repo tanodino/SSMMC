@@ -16,27 +16,53 @@ competing approaches. Results are reported in Table~\ref{tab:knn}.
 
 We can observe that the representations learnt by our pretraining are systematically more discriminative than the
 MAE ones, for all the modalities of the three benchmarks, with gains ranging from about 8 points (SAR on
-EuroSAT-MS-SAR) to more than 23 points (Depth on TRISTAR). \todo{comparison with SimCLR (L1+L2): only TRISTAR available for now (EuroSAT-MS-SAR and SUN RGB-D pretrainings
-running). On TRISTAR the cross-modal term improves both single-modality encoders (Depth: 41.6 vs.\ 40.1, Thermal:
-41.6 vs.\ 37.3) and reduces the variability over the splits; to be completed and rewritten when all the values are
-available.} It is worth noting that
+EuroSAT-MS-SAR) to more than 23 points (Depth on TRISTAR). When the cross-modal term is removed from the pretraining (SimCLR column), the quality of the single-modality
+encoders decreases for all the modalities, with gains of the full pretraining ranging from less than one point (Depth
+on SUN RGB-D) to more than 19 points (MS on EuroSAT-MS-SAR). This behaviour underlines that the cross-modal
+alignment does not only make the two representations consistent, but it also acts as an additional source of
+supervision for each modality, since the other modality provides a complementary view of the same scene.
+\todo{check the wording; the gain is uneven: large for RGB (+7.0), SAR (+4.4), MS (+19.4) and Thermal (+4.3), small
+for Depth on SUN RGB-D (+0.6) and TRISTAR (+1.5).} It is worth noting that
 these gains are obtained without exploiting any label during pretraining, which underlines the relevance of the
 cross-modal self-supervised stage when only few labelled samples are available.
 
-\subsection{Robustness to a Missing Modality}
-\label{sec:missing}
-In real-world scenarios, one of the two modalities may be unavailable at inference time (e.g., due to a sensor
-failure). To evaluate the behaviour of our framework in such a case, models trained with both modalities are
-evaluated on the test set when only one modality is available. The embedding of the missing modality is replaced by
-its average over the (unlabelled) training images, so that the classifier receives a neutral input for the missing
-branch. We compare the full framework with two variants from the ablation study: the one without pretraining and the
-one without the cross-modal loss in both stages. Table~\ref{tab:missing} reports the results obtained with 5
-labelled samples per class.
+\subsection{Inference via Class Prototypes}
+\label{sec:inference_analysis}
+% plan (E5), AGREED 2026-11-30: post-hoc, on the FINE-TUNED v8 checkpoints (z exists only after fine-tuning; the
+% frozen pretrained case is E4), 5 labels per class, 5 splits, 3 datasets; reference set = the labelled pairs of the
+% split (no augmentation): NCM with the stored prototypes (ours) vs k-NN (k=5, cosine, similarity-weighted) on z vs a
+% linear probe on z (multinomial logistic regression, L2-normalized z, C = 1.0 fixed, no validation set).
+% Script to write: inference_analysis_v8.py (new file).
+With the aim to assess whether a learnt classifier can better exploit the embedding space shaped by our fine-tuning
+stage, we compare, on the same fine-tuned models, the nearest class mean rule adopted by \todo{NAME} with two
+alternative inference strategies applied to the joint embedding $z$: a $k$-NN classifier ($k=5$, cosine
+similarity, similarity-weighted vote) and a linear probe, i.e., a multinomial logistic regression trained on the
+normalized embeddings of the labelled pairs (with a fixed regularization parameter $C=1$, since no validation set is
+available). All the strategies use the labelled pairs of each split as the only source of supervision.
 
-\input{tables/missing_modality_table}
+\todo{Inference analysis: table (rows = NCM (ours), $k$-NN, linear probe; columns = datasets, 5 labels per class)
+and discussion.}
 
-\todo{discussion when all the variants are available. Current observations: on SUN RGB-D the full framework loses
-6--9 points when one modality is missing and remains better than the variant without pretraining with each single
-modality (RGB: 36.2 vs.\ 30.6); on EuroSAT-MS-SAR the MS modality carries most of the information (only MS: 78.0,
-only SAR: 64.5) and pretraining does not change the picture; on TRISTAR the drop is limited (Thermal only: 39.6 vs.\
-40.3 with both modalities).}
+\subsection{Benefit of Multi-Modality}
+\label{sec:multimodal}
+% plan (E7), AGREED 2026-11-30 (replaces the missing-modality analysis, dropped by the author: a per-modality
+% prediction of our model is confounded by the cross-modal pretraining / joint fine-tuning). Mono-modal counterpart of
+% our framework, 5 labels per class, 2 modalities x 3 datasets x 5 splits = 30 runs:
+%   pretraining  = SimCLR on the modality alone = the encoder of PRETRAIN_V2_NOCROSS (L1 + L2, no shared parameter
+%                  nor loss term between the two encoders, same recipe and budget as ours) -> no new pretraining;
+%   fine-tuning  = new script (mono-modal v8): SupCon on the labelled images (2 views) + lambda * L_m (SimCLR) on the
+%                  unlabelled images, nearest class mean; same optimizer / lr / epochs / EMA / batch sizes as v8.
+%   head         = phi_mono MLP 384-384-128 on c_m, loss SupCon(z) + 0.1 L_m, NO psi term (agreed 2026-11-30);
+%   output       = <DS>/V8_MONO_<MOD>/5_<run>.pth
+With the aim to assess whether \todo{NAME} actually benefits from the joint exploitation of the two modalities, we
+compare it with its mono-modal counterpart, in which both stages are run on a single modality: the encoder is
+pretrained with the within-modality contrastive loss only (i.e., SimCLR with the same recipe and budget as our
+pretraining) and then fine-tuned with the supervised contrastive loss on the labelled images and the self-supervised
+loss on the unlabelled ones, the prediction being performed with the nearest class mean rule. Since the mono-modal
+models never access the other modality, this comparison isolates the contribution of the multi-modal information,
+without the confounding effect of the cross-modal pretraining. Table~\ref{tab:multimodal} reports the results
+obtained with 5 labelled samples per class.
+
+\input{tables/multimodal_table}
+
+\todo{discussion when all the mono-modal models are available.}

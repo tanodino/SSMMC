@@ -1,5 +1,18 @@
 \subsection{Ablation Study}
 \label{sec:ablation}
-% plan: A1 no pretraining; (i) no cross-modal loss in both stages; (ii) CE-only fine-tuning; (iii) last ViT layer only (Table~\ref{tab:ablation})
+% plan (E3), 5 labelled pairs per class, 3 datasets x 5 splits; folder names = paper/make_tables_v8.py (ABL_ROWS).
+% AGREED with the author (2026-11-30): 4 variants, 3 datasets x 5 splits each (60 runs), not launched yet:
+%   V8_ABL_NO_PRETRAIN   v8 fine-tuning from randomly initialized encoders, lr 1e-4 for all modules (as A1)
+%   V8_ABL_NO_CROSS      no L3 in both stages: v8 fine-tuning from the SimCLR (L1+L2) encoders (PRETRAIN_V2_NOCROSS)
+%   V8_ABL_NO_FT_SSL     lambda = 0: supervised contrastive losses only during the fine-tuning
+%   V8_ABL_NO_MOD_SUPCON beta = 0: only the joint supervised contrastive loss
+%   (the "CE + linear classifier" variant was dropped by the author)
 \input{tables/ablation_table}
-\todo{Ablation Study}
+With the aim to analyze the interplay between the different components of \todo{NAME}, we consider the following
+variants, evaluated with 5 labelled pairs per class: i) \textit{w/o pretraining}, where the fine-tuning starts from
+randomly initialized encoders; ii) \textit{w/o cross-modal loss}, where $\mathcal{L}_3$ is removed from both the
+pretraining and the fine-tuning stages; iii) \textit{w/o self-supervised loss in fine-tuning}, where $\lambda = 0$; and iv) \textit{w/o per-modality
+SupCon}, where $\beta = 0$. Results are reported in Table~\ref{tab:ablation}.
+
+\todo{Discussion in ordinal steps (STYLE.md: "Firstly, ... Secondly, ... Finally, the performed ablations indicate
+that \todo{NAME} clearly benefits from all the components it is built on"), when the variants are available.}

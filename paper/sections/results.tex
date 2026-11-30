@@ -1,8 +1,27 @@
 \subsection{Results}
 \label{sec:results}
-% plan: main table (Table~\ref{tab:main}); significance test over splits; discussion incl. EuroSAT 5 labels
+% plan (E1, E2): main table (Table~\ref{tab:main}); significance test over splits; discussion dataset by dataset
+% (STYLE.md: "Concerning the ... benchmark"), then by label budget (gain largest with 5 labels per class).
 \input{tables/main_table}
-\todo{Results. Current status (2026-11-29): some competitor cells on EuroSAT-MS-SAR and TRISTAR still have fewer than
-5 splits (Jean Zay runs pending); MSC collapses to (almost) a single predicted class with 5 labelled samples per class,
-even when starting from the MAE-pretrained encoders (decision 2026-11-26: reported, with the collapse explained in the
-text, F1 peak-then-decay from the training logs).}
+Table~\ref{tab:main} reports the results of \todo{NAME} and of the competing approaches on the three benchmarks
+with 5, 25 and 50 labelled pairs per class.
+
+\todo{Results, to be written when all the cells of our method are available (only results with all 5 splits are
+inserted). Status 2026-11-30: ours (v8) available on SUN RGB-D with 5 labels (49.5, vs.\ 29.3 of the best competitor,
+Semi-ViT); EuroSAT 5 / TRISTAR 5 / EuroSAT 25 running; SUN RGB-D 25/50, EuroSAT 50, TRISTAR 25/50 to be launched.
+Some competitor cells on EuroSAT-MS-SAR and TRISTAR still have fewer than 5 splits (Jean Zay runs pending). Avg.\
+and Rank are computed only for complete rows, so ours is not ranked yet.}
+
+\todo{Paragraph on the label budgets: the gain over the competitors is expected to be the largest with 5 labels per
+class (pilot: +7.1 over the v7 version on SUN RGB-D, about +4 on EuroSAT, about +1.4 at 25 labels on EuroSAT, first
+split), consistently with the absence of a learnt classifier.}
+
+\todo{Paragraph on the statistical test (Wilcoxon + Holm), automatic once our row is complete.}
+
+
+MSC exhibits a strong degradation in the low-label regime: its test performance reaches a maximum in the first part
+of the training (e.g., 25.7 F1-Score on SUN RGB-D with 5 labelled samples per class, around epoch 45) and then
+steadily decreases while the training loss vanishes, ending with almost all the test samples assigned to a single
+class. This behaviour, typical of the confirmation bias of pseudo-labelling strategies, is observed even if MSC starts
+from MAE-pretrained encoders, and it is mitigated as the number of labelled samples increases.
+% source of the figures: results/msc_collapse_logs_summary.txt (Jean Zay step 50) and the per-class predictions

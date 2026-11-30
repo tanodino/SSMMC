@@ -1,11 +1,37 @@
 \section{Experimental Evaluation}
 \label{sec:experiments}
-% Draft 1 (2026-11-28), written following paper/STYLE.md. \todo{} marks facts to check or choices still open.
+% Draft 2 (2026-11-30): v8 version of the method. \todo{} marks facts to check or choices still open.
+%
+% ===================== GLOBAL PLAN OF THE EXPERIMENTAL EVALUATION (status 2026-11-30) =====================
+% Results of our method are inserted in the tables ONLY when all 5 splits are available (paper/make_tables_v8.py).
+% E1  Main comparison (Sec. results, Tab. main): 3 datasets x {5, 25, 50} labels/class x 5 splits, 11 competitors.
+%       ours (v8): SUN 5 done (5/5); EuroSAT 5 4/5 (split 4 running); TRISTAR 5 running (2/5); EuroSAT 25 running;
+%       TO LAUNCH: SUN 25/50, EuroSAT 50, TRISTAR 25/50 (25 runs).
+%       competitors: missing Jean Zay cells (SF/FC MAE, Semi-ViT, Semi-SST on EuroSAT 25/50; SF MAE TRISTAR 25;
+%       Semi-SST TRISTAR 5/25).
+% E2  Statistical significance (Tab. main): one-sided Wilcoxon on the 45 paired split-level results + Holm. Automatic
+%       once E1 is complete.
+% E3  Ablation study (Sec. ablation, Tab. ablation), 5 labels/class, 3 datasets x 5 splits: 4 variants AGREED
+%       2026-11-30 (no pretraining [lr 1e-4 for all modules, as A1], no L3 in both stages, lambda = 0, beta = 0);
+%       60 runs, not launched yet.
+% E4  Quality of the pretrained representations (Sec. knn, Tab. knn): k-NN of the frozen encoders, MAE / SimCLR /
+%       ours. DONE (independent of the fine-tuning version).
+% E5  Inference strategy (Sec. inference analysis, new table), AGREED 2026-11-30: on the fine-tuned z, NCM (ours) vs
+%       k-NN (k=5) vs linear probe (logistic regression, C = 1.0 fixed); post-hoc, 5 labels, 3 datasets x 5 splits.
+% E6  Contribution of each modality: DROPPED by the author (2026-11-30): the paper focuses on semi-supervised
+%       multi-modal learning, not on modality laziness / complementarity.
+% E7  Benefit of multi-modality (Sec. multimodal, Tab. multimodal), AGREED 2026-11-30, replaces the missing-modality
+%       analysis (dropped): mono-modal counterpart of our framework (SimCLR encoder of PRETRAIN_V2_NOCROSS + mono-modal
+%       SupCon fine-tuning + NCM), 5 labels, 2 modalities x 3 datasets x 5 splits = 30 runs; script to write.
+% E8  (optional) Sensitivity to beta / tau / lambda. TO BE AGREED (cost: 3 datasets x values x 5 splits).
+% ==========================================================================================================
 
 To evaluate our framework, \todo{NAME}, we designed an experimental evaluation considering three different
 multi-modal benchmarks and a large set of competing approaches coming from both the semi-supervised and the
 multi-modal semi-supervised learning fields. Additionally, an ablation study of \todo{NAME} is proposed to analyze
-the interplay between its different components.
+the interplay between its different components, and a set of analyses investigates i) the quality of the
+representations learnt by the cross-modal pretraining, ii) the inference strategy based on class prototypes
+and iii) the benefit of exploiting two modalities instead of one. \todo{align this list with the analyses finally kept}
 
 \subsection{Datasets}
 \label{sec:datasets}
@@ -72,12 +98,16 @@ $8\times8$. The cross-modal pretraining is run for 1\,000 epochs with the AdamW 
 $1.5\times10^{-4}\times B/256$, where $B$ is the batch size (491, 1\,890 and 497 for SUN RGB-D, EuroSAT-MS-SAR
 and TRISTAR, respectively), a linear warm-up over the first 10\% of the training followed by a cosine decay, and a
 weight decay of 0.1. The temperatures of the within-modality and cross-modal contrastive losses are set to 0.2 and
-0.1, respectively. The fine-tuning stage lasts 400 epochs, with batches of 16 labelled and 96 unlabelled pairs, and
-the AdamW optimizer with a learning rate of $5\times10^{-6}$ for the pretrained modules (encoders, projection and
-cross-modal heads) and of $5\times10^{-5}$ for the newly introduced ones (layer fusion and classifier), and a weight
-decay of $10^{-4}$. The weight of the self-supervised term is set to 0.1, the fused layers are the 3rd, 6th, 9th and
-12th ones of each encoder, and an exponential moving average (momentum 0.95, updated at each epoch from the 30th
-one) of the model weights is used at the end of the training. \todo{check against the method section once written}
+0.1, respectively. The fine-tuning stage lasts 400 epochs, with batches of 16 labelled pairs (each one in two augmented views, with the
+same augmentations as the pretraining) and 96 unlabelled pairs, and the AdamW optimizer with a learning rate of
+$5\times10^{-6}$ for the pretrained modules (encoders, projection and cross-modal heads) and of $5\times10^{-5}$ for
+the newly introduced ones ($\phi$, $\psi_1$, $\psi_2$), and a weight decay of $10^{-4}$. The fusion network $\phi$
+is a two-layer MLP ($768 \rightarrow 384 \rightarrow 128$, ReLU), the heads $\psi_m$ are linear
+($384 \rightarrow 128$), the temperature of the supervised contrastive losses is $\tau = 0.1$, and the weights of
+the modality-specific and of the self-supervised terms are $\beta = 0.5$ and $\lambda = 0.1$, respectively. An
+exponential moving average (momentum 0.95, updated at each epoch from the 30th one) of the model weights is used at
+the end of the training, and the class prototypes are computed with these weights. Gradients are clipped to a
+norm of 1.
 
 Experiments are carried out on a workstation equipped with NVIDIA RTX 3090 GPUs and on the \todo{Jean Zay
 supercomputer (NVIDIA V100 32\,GB GPUs; add the allocation in the acknowledgment)}. All the methods require only
