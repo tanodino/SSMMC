@@ -18,7 +18,8 @@ Since every method is evaluated on the same test samples in the same order, pair
 computed afterwards from these files.
 
 Supported folders: SF, FC, <PREFIX>_SF, <PREFIX>_FC (all SF/FC baselines, incl. SEMIVIT_SF/FC, SEMISST_FC),
-SF_MAE, FC_MAE, FIXMATCH_WRN_SF, KDMvC_V2/V3, MSC_V2..V5, TCGM, TCGM_V2, OURS_V7.
+SF_MAE, FC_MAE, FIXMATCH_WRN_SF, KDMvC_V2/V3, MSC_V2..V5, TCGM, TCGM_V2, OURS_V7, OURS_V8_SUPCON, V8_ABL_* (scores = cosine to
+the stored class prototypes), V8_MONO_<MOD> (mono-modal, same).
 
     python export_predictions.py --out results/preds_jeanzay \
         --methods SF FC FIXMATCH_SF FIXMATCH_FC FREEMATCH_V2_SF FREEMATCH_V2_FC \
@@ -56,12 +57,30 @@ def parse_args():
     return p.parse_args()
 
 
-def build_model(folder, config, n_classes):
-    """Model + a function batch -> scores [B, C] (argmax = prediction), exactly as in the restore scripts."""
-    if folder == "OURS_V7" or folder.startswith("A1_"):     # A1 ablation = same v7 model, no pretraining
+def build_model(folder, config, n_classes, mods=None):
+    """Model + a function batch -> scores [B, C] (argmax = prediction), exactly as in the restore scripts.
+    mods = (prefix of modality 1, prefix of modality 2), needed only for the mono-modal folders V8_MONO_<MOD>."""
+    if folder.startswith("V8_MONO_"):
+        # v8 mono-modal counterpart (ssl_pretrained_classif_v8_mono.py): cosine to the stored prototypes, using only
+        # the modality named in the folder
+        from ssl_pretrained_classif_v8_mono import MonoSupConModelV8
+        mod = folder[len("V8_MONO_"):]
+        if mods is None or mod not in mods:
+            raise ValueError(f"{folder}: modality {mod} is not one of the dataset's modalities {mods}")
+        if mod == mods[0]:
+            return (MonoSupConModelV8(config.img_size_m1, config.in_chans_m1, n_classes),
+                    lambda m, a, b: m.predict(a))
+        return MonoSupConModelV8(config.img_size_m2, config.in_chans_m2, n_classes), lambda m, a, b: m.predict(b)
+    if folder.startswith(("OURS_V8", "V8_ABL_")):       # v8 and its ablations: same model
+        # v8 (SupCon): cosine similarity of the normalized joint embedding z to the class prototypes stored in the
+        # checkpoint (nearest class mean)
+        from ssl_pretrained_classif_v8_supcon import SupConModelV8
+        return SupConModelV8(config), lambda m, a, b: m.predict(a, b)
+    if folder == "OURS_V7" or folder.startswith("A1_") or folder.startswith("ABL_"):
+        # A1 / ABL_NO_CROSS / ABL_NO_FT_SSL = same v7 model; ABL_LAST_LAYER = v7 model fusing only the last layer
         from ssl_pretrained_classif_v7 import PretrainModelV7, get_quarterly_layer_indices
-        model = PretrainModelV7(config, num_classes=n_classes, layer_indices=get_quarterly_layer_indices(12),
-                                gating="sigmoid")
+        layers = [11] if folder == "ABL_LAST_LAYER" else get_quarterly_layer_indices(12)
+        model = PretrainModelV7(config, num_classes=n_classes, layer_indices=layers, gating="sigmoid")
         return model, lambda m, a, b: m.classify_alf(a, b, use_checkpointing=False)[0]
     if folder in ("TCGM", "TCGM_V2"):                      # TCGM_V2 = MAE start, same model
         from tcgm import TCGMModel
@@ -148,7 +167,7 @@ def main():
                             os.path.getmtime(npz) >= os.path.getmtime(ckpt):
                         continue                          # already exported (resume after an interrupted session)
                     try:
-                        model, score_fn = build_model(folder, config, n_classes)
+                        model, score_fn = build_model(folder, config, n_classes, (m1, m2))
                         model = model.to(device)
                         state = torch.load(ckpt, map_location=device)
                         state = {k.replace("_orig_mod.", "", 1): v for k, v in state.items()}
