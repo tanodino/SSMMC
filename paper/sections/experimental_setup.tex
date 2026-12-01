@@ -16,8 +16,10 @@
 %       60 runs, not launched yet.
 % E4  Quality of the pretrained representations (Sec. knn, Tab. knn): k-NN of the frozen encoders, MAE / SimCLR /
 %       ours. DONE (independent of the fine-tuning version).
-% E5  Inference strategy (Sec. inference analysis, new table), AGREED 2026-11-30: on the fine-tuned z, NCM (ours) vs
-%       k-NN (k=5) vs linear probe (logistic regression, C = 1.0 fixed); post-hoc, 5 labels, 3 datasets x 5 splits.
+% E5  Inference strategy: DROPPED by the author (2026-12-01). On the fine-tuned z, NCM vs k-NN (k=5) vs linear probe
+%       (C = 1) gave the same predictions on 99.4-100 % of the test samples (SUN 5, EuroSAT 5, TRISTAR 5 splits 0-1):
+%       SupCon collapses the labelled z onto their class prototypes (cos 0.998-0.9999), so the three rules coincide.
+%       Script and results kept: inference_analysis_v8.py, results/inference_analysis_v8/.
 % E6  Contribution of each modality: DROPPED by the author (2026-11-30): the paper focuses on semi-supervised
 %       multi-modal learning, not on modality laziness / complementarity.
 % E7  Benefit of multi-modality (Sec. multimodal, Tab. multimodal), AGREED 2026-11-30, replaces the missing-modality
@@ -30,8 +32,8 @@ To evaluate our framework, \todo{NAME}, we designed an experimental evaluation c
 multi-modal benchmarks and a large set of competing approaches coming from both the semi-supervised and the
 multi-modal semi-supervised learning fields. Additionally, an ablation study of \todo{NAME} is proposed to analyze
 the interplay between its different components, and a set of analyses investigates i) the quality of the
-representations learnt by the cross-modal pretraining, ii) the inference strategy based on class prototypes
-and iii) the benefit of exploiting two modalities instead of one. \todo{align this list with the analyses finally kept}
+representations learnt by the cross-modal pretraining and ii) the benefit of exploiting two modalities instead of
+one. \todo{align this list with the analyses finally kept}
 
 \subsection{Datasets}
 \label{sec:datasets}

@@ -26,23 +26,6 @@ for Depth on SUN RGB-D (+0.6) and TRISTAR (+1.5).} It is worth noting that
 these gains are obtained without exploiting any label during pretraining, which underlines the relevance of the
 cross-modal self-supervised stage when only few labelled samples are available.
 
-\subsection{Inference via Class Prototypes}
-\label{sec:inference_analysis}
-% plan (E5), AGREED 2026-11-30: post-hoc, on the FINE-TUNED v8 checkpoints (z exists only after fine-tuning; the
-% frozen pretrained case is E4), 5 labels per class, 5 splits, 3 datasets; reference set = the labelled pairs of the
-% split (no augmentation): NCM with the stored prototypes (ours) vs k-NN (k=5, cosine, similarity-weighted) on z vs a
-% linear probe on z (multinomial logistic regression, L2-normalized z, C = 1.0 fixed, no validation set).
-% Script to write: inference_analysis_v8.py (new file).
-With the aim to assess whether a learnt classifier can better exploit the embedding space shaped by our fine-tuning
-stage, we compare, on the same fine-tuned models, the nearest class mean rule adopted by \todo{NAME} with two
-alternative inference strategies applied to the joint embedding $z$: a $k$-NN classifier ($k=5$, cosine
-similarity, similarity-weighted vote) and a linear probe, i.e., a multinomial logistic regression trained on the
-normalized embeddings of the labelled pairs (with a fixed regularization parameter $C=1$, since no validation set is
-available). All the strategies use the labelled pairs of each split as the only source of supervision.
-
-\todo{Inference analysis: table (rows = NCM (ours), $k$-NN, linear probe; columns = datasets, 5 labels per class)
-and discussion.}
-
 \subsection{Benefit of Multi-Modality}
 \label{sec:multimodal}
 % plan (E7), AGREED 2026-11-30 (replaces the missing-modality analysis, dropped by the author: a per-modality
