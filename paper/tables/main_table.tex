@@ -14,13 +14,13 @@ Method & 5 & 25 & 50 & 5 & 25 & 50 & 5 & 25 & 50 & Avg. & Rank \\
 \multicolumn{12}{l}{\textit{Supervised}} \\
 SF (scratch) & 16.5{\tiny$\pm$2.1} & 23.4{\tiny$\pm$2.0} & 28.6{\tiny$\pm$2.2} & 59.4{\tiny$\pm$2.7} & 68.7{\tiny$\pm$1.9} & 71.7{\tiny$\pm$2.1} & 25.8{\tiny$\pm$3.7} & 40.0{\tiny$\pm$2.3} & 48.1{\tiny$\pm$2.3} & 42.5 & 5.78 \\
 FC (scratch) & 22.6{\tiny$\pm$3.2} & 29.2{\tiny$\pm$4.7} & 33.2{\tiny$\pm$2.4} & 61.3{\tiny$\pm$2.4} & 76.6{\tiny$\pm$1.8} & 77.9{\tiny$\pm$2.9} & 25.6{\tiny$\pm$0.9} & 39.9{\tiny$\pm$3.6} & 50.1{\tiny$\pm$2.5} & 46.3 & 5.00 \\
-SF (MAE init) & 24.2{\tiny$\pm$1.3} & 37.2{\tiny$\pm$2.4} & 46.4{\tiny$\pm$1.4} & 69.3{\tiny$\pm$2.7} & 85.4{\tiny$\pm$0.6} & 89.0{\tiny$\pm$0.5}$^{4}$ & 27.2{\tiny$\pm$3.3} & 54.5{\tiny$\pm$0.0}$^{2}$ & 64.5{\tiny$\pm$1.8} & -- & -- \\
+SF (MAE init) & 24.2{\tiny$\pm$1.3} & 37.2{\tiny$\pm$2.4} & 46.4{\tiny$\pm$1.4} & 69.3{\tiny$\pm$2.7} & 85.4{\tiny$\pm$0.6} & 89.0{\tiny$\pm$0.5}$^{4}$ & 27.2{\tiny$\pm$3.3} & 52.4{\tiny$\pm$2.3}$^{4}$ & 64.5{\tiny$\pm$1.8} & -- & -- \\
 FC (MAE init) & 26.1{\tiny$\pm$1.8} & 43.5{\tiny$\pm$1.1} & 52.2{\tiny$\pm$1.7} & 70.6{\tiny$\pm$2.5} & 86.9{\tiny$\pm$0.6}$^{3}$ & 91.7{\tiny$\pm$0.4} & 28.2{\tiny$\pm$3.5} & 52.0{\tiny$\pm$3.0} & 63.2{\tiny$\pm$1.2} & -- & -- \\
 \midrule
 \multicolumn{12}{l}{\textit{Semi-supervised}} \\
 FixMatch & 20.7{\tiny$\pm$3.2} & 33.0{\tiny$\pm$2.9} & 31.7{\tiny$\pm$2.0} & 52.5{\tiny$\pm$9.2} & \underline{91.7}{\tiny$\pm$1.1} & \textbf{94.7}{\tiny$\pm$0.5} & 22.8{\tiny$\pm$3.5} & 47.9{\tiny$\pm$1.7} & 59.6{\tiny$\pm$3.2} & 50.5 & 3.78 \\
 Semi-ViT & \underline{29.3}{\tiny$\pm$2.0} & \underline{45.9}{\tiny$\pm$1.4} & \underline{53.9}{\tiny$\pm$1.9} & 76.4{\tiny$\pm$6.7} & 91.9{\tiny$\pm$2.0}$^{3}$ & \underline{94.4}{\tiny$\pm$0.9} & 26.4{\tiny$\pm$1.2} & \textbf{55.1}{\tiny$\pm$2.7} & \underline{65.1}{\tiny$\pm$1.1} & -- & -- \\
-Semi-SST & 20.5{\tiny$\pm$4.7} & 33.9{\tiny$\pm$1.5} & 39.7{\tiny$\pm$3.1} & 73.2{\tiny$\pm$5.1} & 87.0{\tiny$\pm$2.7}$^{3}$ & 89.3{\tiny$\pm$1.4}$^{4}$ & 26.8{\tiny$\pm$3.9} & 49.4{\tiny$\pm$4.6} & 58.3{\tiny$\pm$1.5} & -- & -- \\
+Semi-SST & 20.5{\tiny$\pm$4.7} & 33.9{\tiny$\pm$1.5} & 39.7{\tiny$\pm$3.1} & 73.2{\tiny$\pm$5.1} & 87.0{\tiny$\pm$2.7}$^{3}$ & 89.3{\tiny$\pm$1.3} & 26.8{\tiny$\pm$3.9} & 49.4{\tiny$\pm$4.6} & 58.3{\tiny$\pm$1.5} & -- & -- \\
 TCGM & 24.8{\tiny$\pm$2.3} & 31.3{\tiny$\pm$2.3} & 35.2{\tiny$\pm$1.4} & 85.9{\tiny$\pm$0.6} & 89.1{\tiny$\pm$1.2} & 90.1{\tiny$\pm$0.5} & 25.1{\tiny$\pm$3.6} & 39.3{\tiny$\pm$2.5} & 50.4{\tiny$\pm$1.5} & 52.3 & 4.00 \\
 TCGM (MAE init) & 27.5{\tiny$\pm$3.0} & 42.7{\tiny$\pm$2.2} & 48.0{\tiny$\pm$1.6} & \underline{86.7}{\tiny$\pm$0.8} & 89.2{\tiny$\pm$1.2} & 91.3{\tiny$\pm$0.4} & \underline{28.2}{\tiny$\pm$3.3} & 51.4{\tiny$\pm$3.3} & 61.5{\tiny$\pm$2.5} & \underline{58.5} & \textbf{1.78} \\
 KDMvC & 23.9{\tiny$\pm$2.5} & 41.3{\tiny$\pm$2.0} & 48.4{\tiny$\pm$2.0} & 82.9{\tiny$\pm$3.3} & 89.1{\tiny$\pm$0.4} & 92.2{\tiny$\pm$0.4} & \textbf{29.8}{\tiny$\pm$2.1} & \underline{54.5}{\tiny$\pm$3.4} & \textbf{68.3}{\tiny$\pm$1.2} & \textbf{58.9} & \underline{1.89} \\
