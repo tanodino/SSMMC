@@ -10,6 +10,7 @@ make_tables.py -- LaTeX tables of the paper, built ONLY from the exported per-sp
 
 Sources (a later source overrides an earlier one for the same dataset/method/budget/split):
   * the most recent Jean Zay download   results/jz_download_*/results/preds_jz_full/per_split.csv  (competitors)
+  * the most recent Jean Zay v8 export  results/jz_download_*/results/preds_jz_v8/per_split.csv    (ours on Jean Zay)
   * results/preds_local_ours/per_split.csv                                                        (ours)
   * results/preds_local_a1/per_split.csv, results/preds_local_abl/per_split.csv                   (ablations)
 Metric: weighted F1 x 100, mean +- std (population std, as summarize_per_split.py) over the available splits.
@@ -63,7 +64,10 @@ ABL_ROWS = [
 
 def load_results():
     jz = sorted(glob.glob(os.path.join(ROOT, "results", "jz_download_*", "results", "preds_jz_full", "per_split.csv")))
-    sources = jz[-1:] + [os.path.join(ROOT, "results", d, "per_split.csv")
+    # v8 runs on Jean Zay (jz_export_v8.sh: main table EUROSAT 50 / TRISTAR 25-50, ablations, mono-modal): most recent
+    jz_v8 = sorted(glob.glob(os.path.join(ROOT, "results", "jz_download_*", "results", "preds_jz_v8", "per_split.csv")),
+                   key=os.path.getmtime)
+    sources = jz[-1:] + jz_v8[-1:] + [os.path.join(ROOT, "results", d, "per_split.csv")
                          for d in ("preds_local_ours", "preds_local_a1", "preds_local_abl", "preds_local_v8",
                                    "preds_local_v8_mono")]
     res = defaultdict(dict)                       # (dataset, folder, perc) -> {run: f1 x 100}
