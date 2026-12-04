@@ -1,0 +1,13 @@
+Clone of the Overleaf (texleaf.inria.fr) project -- run ONCE, in your own terminal on the workstation:
+
+cd /mnt/DATA/DINO/SSMMClassif && ~/tools/git-slatex clone https://texleaf.inria.fr/project/6b126f03626a5568c13dc09a overleaf
+
+Questions asked by the command:
+  1. authentication type : gitlab    (if you log in to texleaf with your Inria account / single sign-on)
+                           community (if you log in with an email + password created on texleaf)
+  2. username            : your texleaf login
+  3. password            : your texleaf password
+  4. save the password   : y   (so that Claude can pull / push without asking)
+
+The password is then kept in ~/.local/share/python_keyring/keyring_pass.cfg (readable only by you, NOT encrypted).
+To forget it later: rm ~/.local/share/python_keyring/keyring_pass.cfg
