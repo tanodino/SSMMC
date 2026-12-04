@@ -28,9 +28,9 @@
 % E8  (optional) Sensitivity to beta / tau / lambda. TO BE AGREED (cost: 3 datasets x values x 5 splits).
 % ==========================================================================================================
 
-To evaluate our framework, \todo{NAME}, we designed an experimental evaluation considering three different
+To evaluate our framework, \method{}, we designed an experimental evaluation considering three different
 multi-modal benchmarks and a large set of competing approaches coming from both the semi-supervised and the
-multi-modal semi-supervised learning fields. Additionally, an ablation study of \todo{NAME} is proposed to analyze
+multi-modal semi-supervised learning fields. Additionally, an ablation study of \method{} is proposed to analyze
 the interplay between its different components, and a set of analyses investigates i) the quality of the
 representations learnt by the cross-modal pretraining and ii) the benefit of exploiting two modalities instead of
 one. \todo{align this list with the analyses finally kept}
@@ -63,7 +63,7 @@ simply as F1-Score, and we report average and standard deviation over the five s
 
 \subsection{Competing Methods}
 \label{sec:competitors}
-We compare \todo{NAME} with two groups of approaches. The first group includes supervised baselines trained on the
+We compare \method{} with two groups of approaches. The first group includes supervised baselines trained on the
 labelled pairs only, with the same two-branch ViT backbone adopted by our framework: \textit{SF}, where each
 modality has its own classifier and the two predictions are combined via score fusion, and \textit{FC}, where the
 embeddings of the two modalities are concatenated before a common classifier. Both baselines are trained from

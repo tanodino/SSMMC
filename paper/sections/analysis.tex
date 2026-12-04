@@ -37,7 +37,7 @@ cross-modal self-supervised stage when only few labelled samples are available.
 %                  unlabelled images, nearest class mean; same optimizer / lr / epochs / EMA / batch sizes as v8.
 %   head         = phi_mono MLP 384-384-128 on c_m, loss SupCon(z) + 0.1 L_m, NO psi term (agreed 2026-11-30);
 %   output       = <DS>/V8_MONO_<MOD>/5_<run>.pth
-With the aim to assess whether \todo{NAME} actually benefits from the joint exploitation of the two modalities, we
+With the aim to assess whether \method{} actually benefits from the joint exploitation of the two modalities, we
 compare it with its mono-modal counterpart, in which both stages are run on a single modality: the encoder is
 pretrained with the within-modality contrastive loss only (i.e., SimCLR with the same recipe and budget as our
 pretraining) and then fine-tuned with the supervised contrastive loss on the labelled images and the self-supervised
@@ -49,7 +49,7 @@ obtained with 5 labelled samples per class.
 \input{tables/multimodal_table}
 
 % Draft 2026-12-04 from the final multi-modality table (2 modalities x 3 datasets x 5 splits available).
-We can observe that \todo{NAME} outperforms its mono-modal counterparts on all the benchmarks, with gains of 11.6,
+We can observe that \method{} outperforms its mono-modal counterparts on all the benchmarks, with gains of 11.6,
 17.5 and 5.5 points in F1-Score over the best single modality (Depth, MS and Thermal) on \textit{SUN RGB-D},
 \textit{EuroSAT-MS-SAR} and \textit{TRISTAR}, respectively, and on all the splits. The largest gain is obtained on
 \textit{EuroSAT-MS-SAR}, where the two modalities (MS and SAR) capture very different physical properties of the

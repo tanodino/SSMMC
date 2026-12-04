@@ -8,7 +8,7 @@
 %   V8_ABL_NO_MOD_SUPCON beta = 0: only the joint supervised contrastive loss
 %   (the "CE + linear classifier" variant was dropped by the author)
 \input{tables/ablation_table}
-With the aim to analyze the interplay between the different components of \todo{NAME}, we consider the following
+With the aim to analyze the interplay between the different components of \method{}, we consider the following
 variants, evaluated with 5 labelled pairs per class: i) \textit{w/o pretraining}, where the fine-tuning starts from
 randomly initialized encoders; ii) \textit{w/o cross-modal loss}, where $\mathcal{L}_3$ is removed from both the
 pretraining and the fine-tuning stages; iii) \textit{w/o self-supervised loss in fine-tuning}, where $\lambda = 0$; and iv) \textit{w/o per-modality
@@ -32,5 +32,5 @@ results on \textit{EuroSAT-MS-SAR} (1.9 points) and, especially, on \textit{TRIS
 splits of these two benchmarks. This suggests that supervising each modality separately helps the joint embedding to
 exploit both modalities, in particular when each of them is, taken alone, only weakly discriminative, as it is the
 case for \textit{TRISTAR} (Section~\ref{sec:multimodal}). Summing up, the performed ablations indicate that
-\todo{NAME} clearly benefits from all the components it is built on, the cross-modal pretraining being the most
+\method{} clearly benefits from all the components it is built on, the cross-modal pretraining being the most
 critical one.

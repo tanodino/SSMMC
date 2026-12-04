@@ -8,7 +8,7 @@
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/framework_v8.pdf}
-  \caption{General overview of \todo{NAME}. (a) Self-supervised pretraining on unlabelled pairs: each modality is
+  \caption{General overview of \method{}. (a) Self-supervised pretraining on unlabelled pairs: each modality is
   processed by its own ViT encoder $E_m$, and the encoders are trained with two within-modality contrastive losses
   ($\mathcal{L}_1$, $\mathcal{L}_2$, heads $g_m$) and a cross-modal contrastive loss ($\mathcal{L}_3$, heads $h_m$).
   (b) Semi-supervised fine-tuning: the final CLS tokens $c_1$ and $c_2$ of the labelled pairs (two augmented views
@@ -20,11 +20,12 @@
   \label{fig:framework}
 \end{figure}
 
-The proposed framework, depicted in Figure~\ref{fig:framework}, consists of two independent branches, one for each
+The proposed framework, named \method{} (\textit{Pro}totype-based \textit{Se}mi-supervised \textit{C}ross-modal
+\textit{Co}ntrastive learning) and depicted in Figure~\ref{fig:framework}, consists of two independent branches, one for each
 modality, which are first pretrained on the unlabelled data with a combination of within-modality and cross-modal
 contrastive objectives (Figure~\ref{fig:framework}(a)) and then fine-tuned on both labelled and unlabelled data
 (Figure~\ref{fig:framework}(b)). Differently from the standard practice that stacks a classifier trained with the
-cross-entropy loss on top of the pretrained encoders, \todo{NAME} keeps the whole training procedure in the
+cross-entropy loss on top of the pretrained encoders, \method{} keeps the whole training procedure in the
 distance-based setting of the pretraining: the labelled pairs are exploited via supervised contrastive
 losses~\cite{khosla2020supcon} and the prediction is performed via a nearest class mean rule in the learnt joint
 embedding space (Figure~\ref{fig:framework}(c)).
