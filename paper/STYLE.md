@@ -100,3 +100,37 @@ Settings, Results, Ablation Study); Conclusion(s) (and Perspectives).
 
 ## 10. Decisions of the author for this paper (2026-11-28)
 - "labelled"/"unlabelled"; fix the non-native constructions listed in Section 8; no t-SNE visualisation for now.
+
+## 11. Addendum 2026-12-04: five more papers added by the author (papers/own/)
+Reliability: TNNLS19 (SESAM, graph-based SSL) and DS19 (Ts2DEC, semi-supervised clustering), first author = MOST
+reliable; CroDiNo-KD (arXiv 2505.24361, Ienco last author, LNCS) = medium; CroCoMAE new version = still AI-edited
+(acknowledgment), do not imitate; CF-CBM (2310.02116, Panousis first author) = not his voice.
+- Introduction openings: also a blunt one-line problem statement, then the family of methods answering it
+  ("Data labeling is a time-consuming and cost-prohibitive task. To cope with this issue, semi-supervised learning
+  (SSL) methods were conceived to ... by taking advantage of the abundant and rich information provided by unlabeled
+  samples." TNNLS19); "Multi-modal information, such as ..., is becoming predominant in a plethora of diverse domains
+  including ..." (CroDiNo-KD).
+- Gap: standard pipeline as numbered steps, then "However, all these strategies suffer from the same two problems:
+  i) ...; ii) ..." (DS19); "Despite the huge research efforts in ..., to the best of our knowledge, none of the previous
+  works addresses ..." (TNNLS19).
+- Proposal: "In this work, we tackle exactly this problem: ..." (TNNLS19); "With the aim to advance ..., we introduce X
+  (...), a novel framework that goes beyond conventional ..." (CroDiNo-KD).
+- Contributions: also "In summary, our contributions are threefold: (i) We introduce ...; (ii) We are the first to
+  ...; (iii) We provide ..." followed by one evaluation sentence ("We validate the effectiveness of X on three ...
+  benchmarks ..., demonstrating superior performance compared to recent state-of-the-art methods ..."). The
+  organisation paragraph is optional (absent from DS19 / CroDiNo-KD, both LNCS): drop it if space is short.
+- Related work: unheaded topic paragraphs are as typical as bold run-in headings; each paragraph opens on a definition
+  ("Knowledge Distillation (KD) is the process of ...") or chronologically ("Early ... approaches ...", "In recent
+  years, the advances in ... have also fostered new research in ..."). Citations as subjects ("In [23], ... is
+  described."; "[2] proposes ..."; "Instead, [4] integrates ..."; "In a very recent work [21], ... is proposed.").
+  Limitations are mostly stated in the introduction; the final positioning sentence names the closest work ("Our
+  approach is also based on X, but, contrary to [21], it ..."; "Inspired by this pioneering work, we further extend
+  this research path to ...").
+- Semi-supervised framing: label cost stated bluntly; scarce labels "not sufficient for driving a supervised task.
+  Still, it can be helpful in guiding a semi-supervised learning process" (DS19); unlabelled data = "abundant and rich
+  information"; realistic scenario = "only very few examples ... per class" (fits our 5-label setting); motif
+  "injecting as soon as possible the label information" / "incorporating semi-supervision earlier in the process".
+- Extra connectors: "To this purpose", "Differently from ...", "contrary to [x]", "In a nutshell", "It is out of the
+  scope of this work", "w.r.t.". Keep fixing the non-native ones: "successively" (very frequent), "conversely to",
+  "We remind that" -> "We recall that".
+- Spelling: the new papers use "labeled"; the author's decision for this paper stays "labelled".
