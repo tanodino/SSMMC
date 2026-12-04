@@ -48,4 +48,16 @@ obtained with 5 labelled samples per class.
 
 \input{tables/multimodal_table}
 
-\todo{discussion when all the mono-modal models are available.}
+% Draft 2026-12-04 from the final multi-modality table (2 modalities x 3 datasets x 5 splits available).
+We can observe that \todo{NAME} outperforms its mono-modal counterparts on all the benchmarks, with gains of 11.6,
+17.5 and 5.5 points in F1-Score over the best single modality (Depth, MS and Thermal) on \textit{SUN RGB-D},
+\textit{EuroSAT-MS-SAR} and \textit{TRISTAR}, respectively, and on all the splits. The largest gain is obtained on
+\textit{EuroSAT-MS-SAR}, where the two modalities (MS and SAR) capture very different physical properties of the
+observed scene and are, therefore, highly complementary. Conversely, on \textit{TRISTAR}, where both Depth and
+Thermal modalities are, taken alone, weakly discriminative (34.7 and 35.9, respectively), the gain is smaller but
+still substantial, which underlines the ability of our framework to extract complementary information even from
+modalities with limited individual discriminative power. It is also worth noting that, on \textit{SUN RGB-D} and
+\textit{TRISTAR}, both mono-modal counterparts already outperform all the multi-modal competing approaches in the
+same setting (Table~\ref{tab:main}), which highlights the effectiveness of the combination of self-supervised
+pretraining and supervised contrastive fine-tuning with few labelled samples, while the joint exploitation of the two
+modalities brings a further substantial improvement.

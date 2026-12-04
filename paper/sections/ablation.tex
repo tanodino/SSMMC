@@ -1,7 +1,7 @@
 \subsection{Ablation Study}
 \label{sec:ablation}
 % plan (E3), 5 labelled pairs per class, 3 datasets x 5 splits; folder names = paper/make_tables_v8.py (ABL_ROWS).
-% AGREED with the author (2026-11-30): 4 variants, 3 datasets x 5 splits each (60 runs), not launched yet:
+% AGREED with the author (2026-11-30): 4 variants, 3 datasets x 5 splits each (60 runs), ALL DONE (2026-12-03):
 %   V8_ABL_NO_PRETRAIN   v8 fine-tuning from randomly initialized encoders, lr 1e-4 for all modules (as A1)
 %   V8_ABL_NO_CROSS      no L3 in both stages: v8 fine-tuning from the SimCLR (L1+L2) encoders (PRETRAIN_V2_NOCROSS)
 %   V8_ABL_NO_FT_SSL     lambda = 0: supervised contrastive losses only during the fine-tuning
@@ -14,5 +14,23 @@ randomly initialized encoders; ii) \textit{w/o cross-modal loss}, where $\mathca
 pretraining and the fine-tuning stages; iii) \textit{w/o self-supervised loss in fine-tuning}, where $\lambda = 0$; and iv) \textit{w/o per-modality
 SupCon}, where $\beta = 0$. Results are reported in Table~\ref{tab:ablation}.
 
-\todo{Discussion in ordinal steps (STYLE.md: "Firstly, ... Secondly, ... Finally, the performed ablations indicate
-that \todo{NAME} clearly benefits from all the components it is built on"), when the variants are available.}
+% Draft 2026-12-04 from the final ablation table (all 4 variants x 3 datasets x 5 splits available).
+Firstly, the self-supervised pretraining is the most important component of our framework: when the fine-tuning
+starts from randomly initialized encoders, the F1-Score drops by 15.7, 11.1 and 7.6 points on \textit{SUN RGB-D},
+\textit{EuroSAT-MS-SAR} and \textit{TRISTAR}, respectively, on all the splits. Secondly, the cross-modal term
+$\mathcal{L}_3$ accounts for a large part of this benefit: removing it from both stages, i.e., pretraining each
+encoder with a within-modality contrastive objective only, decreases the performance on all the benchmarks and all
+the splits (-5.3, -10.4 and -4.5 points). This effect is particularly evident on \textit{EuroSAT-MS-SAR}, where the
+variant without $\mathcal{L}_3$ (78.1) performs close to the variant without any pretraining (77.4), which indicates
+that, on this benchmark, almost all the gain brought by the pretraining stems from the alignment between the two
+modalities. This result is consistent with the quality of the frozen representations analyzed in
+Section~\ref{sec:knn}. Thirdly, the self-supervised loss on the unlabelled pairs during the fine-tuning ($\lambda > 0$)
+provides a consistent gain (2.8, 1.8 and 2.3 points), which shows that the unlabelled data remain useful once the
+encoders have been pretrained. Finally, the per-modality supervised contrastive loss ($\beta > 0$) has a negligible
+effect on \textit{SUN RGB-D} (where removing it slightly increases the F1-Score, +0.4), while it improves the
+results on \textit{EuroSAT-MS-SAR} (1.9 points) and, especially, on \textit{TRISTAR} (5.2 points), on all the
+splits of these two benchmarks. This suggests that supervising each modality separately helps the joint embedding to
+exploit both modalities, in particular when each of them is, taken alone, only weakly discriminative, as it is the
+case for \textit{TRISTAR} (Section~\ref{sec:multimodal}). Summing up, the performed ablations indicate that
+\todo{NAME} clearly benefits from all the components it is built on, the cross-modal pretraining being the most
+critical one.

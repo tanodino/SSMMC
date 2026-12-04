@@ -6,17 +6,42 @@
 Table~\ref{tab:main} reports the results of \todo{NAME} and of the competing approaches on the three benchmarks
 with 5, 25 and 50 labelled pairs per class.
 
-\todo{Results, to be written when all the cells of our method are available (only results with all 5 splits are
-inserted). Status 2026-11-30: ours (v8) available on SUN RGB-D with 5 labels (49.5, vs.\ 29.3 of the best competitor,
-Semi-ViT); EuroSAT 5 / TRISTAR 5 / EuroSAT 25 running; SUN RGB-D 25/50, EuroSAT 50, TRISTAR 25/50 to be launched.
-Some competitor cells on EuroSAT-MS-SAR and TRISTAR still have fewer than 5 splits (Jean Zay runs pending). Avg.\
-and Rank are computed only for complete rows, so ours is not ranked yet.}
+% Draft 2026-12-04 from the final tables (commit 1d2cc21). Numbers to re-check if the 5 missing competitor splits
+% (SF/FC MAE init, Semi-ViT, Semi-SST on EuroSAT 25/50) change a best / second-best cell.
+We can observe that \todo{NAME} systematically outperforms all the competing approaches, on the three benchmarks
+and for all the label budgets, achieving the best average F1-Score (71.5, i.e., 12.6 points more than the
+second-best competitor, \textit{KDMvC}) and an average rank of 1.
 
-\todo{Paragraph on the label budgets: the gain over the competitors is expected to be the largest with 5 labels per
-class (pilot: +7.1 over the v7 version on SUN RGB-D, about +4 on EuroSAT, about +1.4 at 25 labels on EuroSAT, first
-split), consistently with the absence of a learnt classifier.}
+Concerning the \textit{SUN RGB-D} benchmark, \todo{NAME} improves over the second-best competitor,
+\textit{Semi-ViT}, by a notable margin, with gains of 20.2, 19.2 and 18.2 points in F1-Score with 5, 25 and 50
+labelled pairs per class, respectively. It is worth noting that, with only 5 labelled pairs per class, our framework
+already outperforms nine of the eleven competing approaches trained with ten times more labelled pairs (50 per
+class), and it is within 4.4 points of the best of them (\textit{Semi-ViT}, 53.9). Regarding
+\textit{EuroSAT-MS-SAR}, where all the pretrained approaches achieve high scores, \todo{NAME} still obtains the best
+results for all the label budgets, with improvements of 1.8, 2.9 and 1.3 points over the second-best competitor
+(\textit{TCGM (MAE init)} with 5 labelled pairs per class and \textit{FixMatch} with 25 and 50), and the lowest
+standard deviation with 25 and 50 labelled pairs per class. Finally, on \textit{TRISTAR}, our framework outperforms
+the best competitor by 11.6, 8.7 and 4.5 points with 5, 25 and 50 labelled pairs per class, respectively.
 
-\todo{Paragraph on the statistical test (Wilcoxon + Holm), automatic once our row is complete.}
+The gain provided by \todo{NAME} is especially marked in the most challenging scenarios, i.e., when the labelled
+pairs are scarce and the classification task is harder: with 5 labelled pairs per class, the improvement over the
+second-best competitor reaches 20.2 points on \textit{SUN RGB-D} and 11.6 points on \textit{TRISTAR}, while it
+decreases as the number of labelled pairs grows on \textit{TRISTAR}. This behaviour suggests that the cross-modal
+self-supervised pretraining, combined with a fine-tuning stage that shapes the joint embedding space without
+learning a parametric classifier, makes the most of the few labelled pairs available, while the competing
+approaches, which rely on pseudo-labels or on a classifier trained on the labelled data, suffer more from the lack
+of supervision. It is also worth noting that the semi-supervised competitors that exploit pseudo-labels (e.g.,
+\textit{FixMatch} and \textit{MSC}) exhibit a large variability across splits in the low-label regime (e.g.,
+52.5$\pm$9.2 and 33.1$\pm$12.2 for \textit{FixMatch} and \textit{MSC} on \textit{EuroSAT-MS-SAR} with 5 labelled
+pairs per class), while \todo{NAME} remains stable.
+
+To assess the significance of these results, we perform a one-sided Wilcoxon signed-rank test between \todo{NAME}
+and each competing approach on the 45 paired split-level results (three benchmarks, three label budgets and five
+splits, the same splits being used by all the methods), with Holm correction for multiple comparisons. Our framework
+achieves a higher F1-Score than each competitor with complete results in all the 45 paired comparisons, and the
+improvement is statistically significant for all of them (Holm-adjusted $p < 10^{-12}$).
+\todo{the four competitors with missing splits (SF and FC (MAE init), Semi-ViT, Semi-SST: 5 splits on EuroSAT
+25/50) are tested once their runs are complete.}
 
 
 MSC exhibits a strong degradation in the low-label regime: its test performance reaches a maximum in the first part
