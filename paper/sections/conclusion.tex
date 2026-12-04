@@ -1,4 +1,24 @@
 \section{Conclusion}
 \label{sec:conclusion}
-% plan: summary; limitations; future work
-\todo{Conclusion}
+% Draft 2026-12-04 (STYLE.md Sec. 7: recap -> mechanism -> verdict -> limitations and future work).
+In this study we have introduced a new framework for semi-supervised multi-modal classification, namely \method{},
+especially tailored to the challenging scenario in which only a few labelled multi-modal samples are available
+together with a large amount of unlabelled ones. \method{} combines a cross-modal self-supervised pretraining, which
+learns one encoder per modality with within-modality and cross-modal contrastive objectives, with a semi-supervised
+fine-tuning stage that exploits the labelled pairs via supervised contrastive losses on a joint embedding and on
+modality-specific embeddings, the prediction being performed with class prototypes in the joint embedding space.
+
+The evaluation on three multi-modal benchmarks, covering indoor scene recognition, remote sensing and human action
+recognition, has demonstrated that \method{} systematically outperforms both baseline and state-of-the-art competing
+approaches for all the considered label budgets, with the largest gains when the labelled samples are scarce. The
+ablation study has shown that the framework benefits from all the components it is built on, the cross-modal
+pretraining being the most critical one, while the comparison with mono-modal counterparts has confirmed that
+\method{} effectively exploits the complementarity between the two modalities.
+
+Several possible future avenues can be drawn. Firstly, \method{} assumes that the two modalities are available for
+all the samples, at training as well as at inference time: in the short term, we aim to extend the framework to
+cope with missing modalities, a frequent situation in real-world multi-sensor applications. Secondly, the
+hyperparameters of the losses are kept fixed across the benchmarks, since no validation set is available in the
+considered low-label setting; a deeper analysis of their influence could provide further insights on the behaviour
+of the framework. Finally, in the medium term, we plan to extend \method{} to more than two modalities and to larger
+and more heterogeneous multi-modal collections.

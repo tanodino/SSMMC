@@ -24,8 +24,26 @@
 \maketitle
 
 \begin{abstract}
-\todo{abstract, 150--250 words}
-\keywords{Semi-supervised learning \and Multimodal learning \and Self-supervised learning \and \todo{keywords}}
+% Draft 2026-12-04 (STYLE.md Sec. 2: context -> harder setting -> proposal -> mechanism -> evaluation claim -> code;
+% no numbers).
+Multi-modal data, i.e., co-registered views of the same scene acquired by different sensors (e.g., optical and radar
+images, or color and depth cameras), are nowadays produced at an unprecedented pace in many application domains.
+While the exploitation of such data already poses challenges when large labelled datasets are available, an even
+more complex scenario arises when only a handful of labelled multi-modal samples can be collected, together with a
+large amount of unlabelled ones. Here we introduce \method{} (Prototype-based Semi-supervised Cross-modal
+Contrastive learning), a two-stage neural framework tailored to semi-supervised multi-modal classification in this
+low-label regime. To this end, \method{} first pretrains one encoder per modality on the unlabelled pairs with a
+combination of within-modality and cross-modal contrastive objectives, so that each encoder learns discriminative
+features while being aligned with the other modality. Then, the labelled pairs are exploited via supervised
+contrastive losses defined on a joint embedding and on modality-specific embeddings, while the self-supervised
+objectives are still optimized on the unlabelled pairs. Finally, the prediction is performed by assigning each
+sample to the closest class prototype in the joint embedding space, without learning any parametric classifier.
+Empirical evaluations on three multi-modal benchmarks, covering indoor scene recognition, remote sensing and human
+action recognition under different label budgets, demonstrate the quality of \method{} compared to both baseline and
+state-of-the-art competing approaches, especially when labelled samples are scarce. Our code is publicly available
+\todo{anonymized link}.
+\keywords{Semi-supervised learning \and Multimodal learning \and Self-supervised learning \and Contrastive
+learning}
 \end{abstract}
 
 \input{sections/introduction}

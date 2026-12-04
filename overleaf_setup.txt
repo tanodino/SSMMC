@@ -11,3 +11,13 @@ Questions asked by the command:
 
 The password is then kept in ~/.local/share/python_keyring/keyring_pass.cfg (readable only by you, NOT encrypted).
 To forget it later: rm ~/.local/share/python_keyring/keyring_pass.cfg
+
+----------------------------------------------------------------------------------------------------------------------
+If the sync stops with "Unable to authenticate" (seen 2026-12-04 20:20), re-enter the password ONCE in your terminal:
+
+cd /mnt/DATA/DINO/SSMMClassif/overleaf && ~/tools/git-slatex pull --ignore-saved-user-info True
+
+  authentication type : gitlab
+  username            : dienco
+  password            : your texleaf password (if it changed recently, the new one)
+  save the password   : y

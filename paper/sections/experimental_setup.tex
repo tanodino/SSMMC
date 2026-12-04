@@ -26,13 +26,17 @@
 %       analysis (dropped): mono-modal counterpart of our framework (SimCLR encoder of PRETRAIN_V2_NOCROSS + mono-modal
 %       SupCon fine-tuning + NCM), 5 labels, 2 modalities x 3 datasets x 5 splits = 30 runs; script to write.
 % E8  (optional) Sensitivity to beta / tau / lambda. TO BE AGREED (cost: 3 datasets x values x 5 splits).
+% E9  Competing approaches with the same initialization (Sec. init, Tab. init), AGREED 2026-12-04: Semi-ViT, TCGM (MAE
+%       init), KDMvC restarted from OUR pretrained encoders (only the init changes), 5 labels, 3 datasets x 5 splits;
+%       running (SUN RGB-D local, EuroSAT / TRISTAR Jean Zay).
 % ==========================================================================================================
 
 To evaluate our framework, \method{}, we designed an experimental evaluation considering three different
 multi-modal benchmarks and a large set of competing approaches coming from both the semi-supervised and the
 multi-modal semi-supervised learning fields. Additionally, an ablation study of \method{} is proposed to analyze
 the interplay between its different components, and a set of analyses investigates i) the quality of the
-representations learnt by the cross-modal pretraining and ii) the benefit of exploiting two modalities instead of
+representations learnt by the cross-modal pretraining, ii) the behaviour of the competing approaches when they start
+from the same pretrained encoders as our framework and iii) the benefit of exploiting two modalities instead of
 one. \todo{align this list with the analyses finally kept}
 
 \subsection{Datasets}
