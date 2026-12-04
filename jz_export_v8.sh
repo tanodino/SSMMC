@@ -27,6 +27,7 @@ mkdir -p results/preds_jz_v8
 srun python -u export_predictions.py --out results/preds_jz_v8 \
   --methods OURS_V8_SUPCON V8_ABL_NO_PRETRAIN V8_ABL_NO_CROSS V8_ABL_NO_FT_SSL V8_ABL_NO_MOD_SUPCON \
             V8_MONO_RGB V8_MONO_DEPTH V8_MONO_SAR V8_MONO_MS V8_MONO_THERMAL \
+            TCGM_OURSINIT KDMvC_OURSINIT FC_OURSINIT SEMIVIT_FC_OURSINIT \
   2>&1 | grep -v -i warn | grep -v "^   .*read from" | tee results/preds_jz_v8/export_log.txt
 srun python -u summarize_per_split.py results/preds_jz_v8      # summary_table.csv / .txt (mean +- std over splits)
 tar czf preds_jz_v8.tar.gz results/preds_jz_v8 && md5sum preds_jz_v8.tar.gz > preds_jz_v8.md5
