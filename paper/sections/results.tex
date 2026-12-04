@@ -8,38 +8,36 @@ with 5, 25 and 50 labelled pairs per class.
 
 % Draft 2026-12-04 from the final tables (commit 1d2cc21). Numbers to re-check if the 5 missing competitor splits
 % (SF/FC MAE init, Semi-ViT, Semi-SST on EuroSAT 25/50) change a best / second-best cell.
-We can observe that \method{} systematically outperforms all the competing approaches, on the three benchmarks
-and for all the label budgets, achieving the best average F1-Score (71.5, i.e., 12.6 points more than the
-second-best competitor, \textit{KDMvC}) and an average rank of 1.
+Notably, \method{} systematically outperforms all the competing approaches, on the three benchmarks and for all the
+considered label budgets, achieving the best average F1-Score (71.5 vs.\ 58.9 achieved by the second best
+competitor, \textit{KDMvC}) as well as the best average rank.
 
-Concerning the \textit{SUN RGB-D} benchmark, \method{} improves over the second-best competitor,
-\textit{Semi-ViT}, by a notable margin, with gains of 20.2, 19.2 and 18.2 points in F1-Score with 5, 25 and 50
-labelled pairs per class, respectively. It is worth noting that, with only 5 labelled pairs per class, our framework
-already outperforms nine of the eleven competing approaches trained with ten times more labelled pairs (50 per
-class), and it is within 4.4 points of the best of them (\textit{Semi-ViT}, 53.9). Regarding
-\textit{EuroSAT-MS-SAR}, where all the pretrained approaches achieve high scores, \method{} still obtains the best
-results for all the label budgets, with improvements of 1.8, 2.9 and 1.3 points over the second-best competitor
-(\textit{TCGM (MAE init)} with 5 labelled pairs per class and \textit{FixMatch} with 25 and 50), and the lowest
-standard deviation with 25 and 50 labelled pairs per class. Finally, on \textit{TRISTAR}, our framework outperforms
-the best competitor by 11.6, 8.7 and 4.5 points with 5, 25 and 50 labelled pairs per class, respectively.
+Concerning the \textit{SUN RGB-D} benchmark, \method{} outperforms all the competitors by a notable margin,
+irrespective of the amount of labelled pairs (49.5, 65.1 and 72.1 vs.\ 29.3, 45.9 and 53.9 achieved by the best
+competitor, \textit{Semi-ViT}, with 5, 25 and 50 labelled pairs per class, respectively). We underline that, with
+only 5 labelled pairs per class, our framework already outperforms nine of the eleven competing approaches trained
+with 50 labelled pairs per class. Regarding the \textit{EuroSAT-MS-SAR} benchmark, all the approaches starting from
+pretrained encoders achieve high scores and the margins are smaller. Nonetheless, \method{} still obtains the best
+results for all the label budgets (88.5, 94.6 and 96.0 vs.\ 86.7, 91.7 and 94.7 achieved by the best competitor) as
+well as the lowest standard deviation with 25 and 50 labelled pairs per class. Finally, on the \textit{TRISTAR}
+benchmark, our framework outperforms the best competitor by 11.6, 8.7 and 4.5 points in F1-Score with 5, 25 and
+50 labelled pairs per class, respectively.
 
-The gain provided by \method{} is especially marked in the most challenging scenarios, i.e., when the labelled
-pairs are scarce and the classification task is harder: with 5 labelled pairs per class, the improvement over the
-second-best competitor reaches 20.2 points on \textit{SUN RGB-D} and 11.6 points on \textit{TRISTAR}, while it
-decreases as the number of labelled pairs grows on \textit{TRISTAR}. This behaviour suggests that the cross-modal
-self-supervised pretraining, combined with a fine-tuning stage that shapes the joint embedding space without
-learning a parametric classifier, makes the most of the few labelled pairs available, while the competing
-approaches, which rely on pseudo-labels or on a classifier trained on the labelled data, suffer more from the lack
-of supervision. It is also worth noting that the semi-supervised competitors that exploit pseudo-labels (e.g.,
-\textit{FixMatch} and \textit{MSC}) exhibit a large variability across splits in the low-label regime (e.g.,
-52.5$\pm$9.2 and 33.1$\pm$12.2 for \textit{FixMatch} and \textit{MSC} on \textit{EuroSAT-MS-SAR} with 5 labelled
-pairs per class), while \method{} remains stable.
+Generally, differences are more pronounced when the amount of labelled pairs is low. For instance, with 5 labelled
+pairs per class, \method{} demonstrates a 20-point increase in F1-Score over the second best competitor on
+\textit{SUN RGB-D} and a 12-point increase on \textit{TRISTAR}. This point can be related to the design of our
+framework, which never learns a parametric classifier on top of the encoders: the labelled pairs are only used to
+organize the joint embedding space via supervised contrastive losses, and the prediction relies on class
+prototypes. Conversely, the competing approaches learn a classifier on the labelled pairs and, in most cases,
+exploit its pseudo-labels on the unlabelled data, which makes them more sensitive to the scarcity of labelled
+information. This is particularly evident for \textit{FixMatch} and \textit{MSC}, which exhibit a high variability
+across splits with 5 labelled pairs per class (e.g., 52.5$\pm$9.2 and 33.1$\pm$12.2 on \textit{EuroSAT-MS-SAR}).
 
-To assess the significance of these results, we perform a one-sided Wilcoxon signed-rank test between \method{}
-and each competing approach on the 45 paired split-level results (three benchmarks, three label budgets and five
-splits, the same splits being used by all the methods), with Holm correction for multiple comparisons. Our framework
-achieves a higher F1-Score than each competitor with complete results in all the 45 paired comparisons, and the
-improvement is statistically significant for all of them (Holm-adjusted $p < 10^{-12}$).
+To assess the significance of these results, we perform a one-sided Wilcoxon signed-rank test between \method{} and
+each competing approach on the 45 paired split-level results (three benchmarks, three label budgets and five
+splits, the same splits being used by all the methods), with Holm correction. Our framework achieves a higher
+F1-Score than each competitor with complete results in all the 45 paired comparisons, and the improvement is
+statistically significant for all of them (Holm-adjusted $p < 10^{-12}$).
 \todo{the four competitors with missing splits (SF and FC (MAE init), Semi-ViT, Semi-SST: 5 splits on EuroSAT
 25/50) are tested once their runs are complete.}
 
