@@ -16,3 +16,7 @@ for log in $(ls -t slurm_logs/oi*_*.out 2>/dev/null); do
   last=$(grep -aE "Error|error|CANCELLED|TIME LIMIT|DUE TO|checkpoint OK|MISSING|BROKEN|F1-score=|F1 =" $log | tail -2 | tr '\n' ' ' | cut -c1-220)
   echo "$(basename $log): $last"
 done
+echo; echo "== error logs (.err) of the FAILED jobs: last lines"
+for j in $(sacct -u $USER -S 2026-12-04 -X --format=JobID,JobName%22,State%14 -n | awk '$3=="FAILED" && $2 ~ /^oi/ {print $2"_"$1}'); do
+  f=slurm_logs/${j}.err; echo "-- $f"; [ -f $f ] && grep -av "Warning\|warn(" $f | tail -6 | cut -c1-200
+done
