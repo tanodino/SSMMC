@@ -101,7 +101,7 @@ and $\beta$ and $\lambda$ weight the modality-specific and the self-supervised t
 
 \subsection{Inference}
 \label{sec:inference}
-Since no classifier is learnt, the prediction is performed with a nearest class mean rule~\cite{snell2017prototypical} in the joint embedding
+Since no classifier is learnt, the prediction is performed with a nearest class mean rule~\cite{mensink2013ncm,snell2017prototypical} in the joint embedding
 space. At the end of the training, a prototype $\mu_k$ is computed for each class $k$ as the normalized average of
 the normalized joint embeddings of the (non-augmented) labelled pairs of that class, and stored with the model. A
 test pair $(x_1, x_2)$ is assigned to the class of the most similar prototype:

@@ -2,7 +2,10 @@
 \label{sec:experiments}
 % Draft 2 (2026-11-30): v8 version of the method. \todo{} marks facts to check or choices still open.
 %
-% ===================== GLOBAL PLAN OF THE EXPERIMENTAL EVALUATION (status 2026-11-30) =====================
+% ===================== GLOBAL PLAN OF THE EXPERIMENTAL EVALUATION (status updated 2026-12-05) =====================
+% STATUS 2026-12-05: E1 ours complete except TRISTAR 25/50 (rerun after the Jean Zay TRISTAR pretraining mix-up);
+% competitors: 4 split results missing (EuroSAT 25/50). E3 complete except TRISTAR lambda=0 / beta=0 (rerun). E4, E7
+% done. E9: SUN RGB-D done (local), EuroSAT / TRISTAR running on Jean Zay. The lines below keep the original plan.
 % Results of our method are inserted in the tables ONLY when all 5 splits are available (paper/make_tables_v8.py).
 % E1  Main comparison (Sec. results, Tab. main): 3 datasets x {5, 25, 50} labels/class x 5 splits, 11 competitors.
 %       ours (v8): SUN 5 done (5/5); EuroSAT 5 4/5 (split 4 running); TRISTAR 5 running (2/5); EuroSAT 25 running;
@@ -37,7 +40,7 @@ multi-modal semi-supervised learning fields. Additionally, an ablation study of 
 the interplay between its different components, and a set of analyses investigates i) the quality of the
 representations learnt by the cross-modal pretraining, ii) the behaviour of the competing approaches when they start
 from the same pretrained encoders as our framework and iii) the benefit of exploiting two modalities instead of
-one. \todo{align this list with the analyses finally kept}
+one.
 
 \subsection{Datasets}
 \label{sec:datasets}
@@ -92,6 +95,22 @@ competitor in the setting proposed in its original paper, we consider:
   \item \textit{MSC}~\cite{chen2025msc}, a semi-supervised multi-modal classification approach that learns from
   modal and strategic complementarities, initialized with the MAE encoders.
 \end{itemize}
+% Implementation provenance (author's request 2026-12-05; to be compacted by the author). Facts from the competitor
+% scripts: tcgm.py reuses the loss of the official TCGM code (20news only); msc.py and kdmvc_training*.py are
+% re-implementations from the papers (no public code, author); semivit_main.py / semisst_main.py are written for our
+% two-branch models following the papers; fixmatch_wrn_main.py follows the original recipe.
+Concerning the implementations, since no public code is available for \textit{KDMvC} and \textit{MSC}, we
+re-implemented both approaches following the details reported in the original papers. For \textit{TCGM}, the
+official implementation is only available for text data (20 Newsgroups); we reused its total correlation loss and
+adapted the rest of the pipeline (encoders, data loading and aggregator) to our image modalities. For
+\textit{Semi-ViT} and \textit{Semi-SST}, whose original implementations are designed for a single (RGB) modality, we
+implemented their training procedures for our two-branch architecture following the original papers, i.e., the EMA
+teacher with probabilistic pseudo mixup for \textit{Semi-ViT} and the self-training cycles with self-adaptive
+thresholds for \textit{Semi-SST}. Finally, \textit{FixMatch} follows the original algorithm and recipe (WRN-28-2
+backbone, weak and strong augmentations, confidence threshold), applied to each modality with score fusion.
+\todo{author: check and compact; confirm for FixMatch / Semi-ViT / Semi-SST whether parts of the official code were
+reused}
+
 To set up a fair comparison, all the competitors except FixMatch adopt the same backbone architecture as our
 framework (Section~\ref{sec:settings}), and the MAE pretraining is performed with the same budget (1\,000 epochs) as
 our cross-modal pretraining. \todo{one sentence on the competitor-specific hyper-parameters (from the original
