@@ -14,7 +14,10 @@ SLATEX=~/tools/git-slatex
 FILES="main.tex llncs.cls splncs04.bst references.bib sections tables figures/framework_v8.pdf"
 # texleaf.inria.fr closes the connection after ~8 requests in a row (seen 2026-12-04): each git-slatex call is retried
 # up to 6 times with a 90 s pause; an interrupted push resumes where it stopped (uploaded files are kept).
-retry() { local i; for i in 1 2 3 4 5 6; do "$@" < /dev/null && return 0; echo "   attempt $i failed, retrying in 90 s"; sleep 90; done; return 1; }
+# An AUTHENTICATION failure is never retried (repeated failed logins can lock the author's Inria account, 2026-12-04).
+retry() { local i log=$(mktemp); for i in 1 2 3 4 5 6; do "$@" < /dev/null 2>&1 | tee $log; [ ${PIPESTATUS[0]} -eq 0 ] && { rm -f $log; return 0; }
+  if grep -qiE "authenticat|password|Username:" $log; then echo "!! authentication failed: NOT retrying (account lock risk). Re-authenticate by hand (overleaf_setup.txt)."; rm -f $log; exit 4; fi
+  echo "   attempt $i failed, retrying in 90 s"; sleep 90; done; rm -f $log; return 1; }
 DRY=0; [ "$1" == "--dry" ] && { DRY=1; shift; }
 MSG=${1:-"paper sync from the SSMMC repository ($(git -C $ROOT log --oneline -1 -- paper | cut -c1-60))"}
 
