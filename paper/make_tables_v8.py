@@ -62,6 +62,15 @@ ABL_ROWS = [
 ]   # 4 variants agreed with the author 2026-11-30 (CE + linear classifier variant dropped)
 
 
+# TRISTAR pretraining mix-up (found 2026-12-05): on Jean Zay, TRISTAR_STD/PRETRAIN_V2/checkpoint_latest.pth was the
+# no_cross (L1 + L2) checkpoint from 2026-11-30 16:57 to 2026-12-05 11:11 (upload mix-up, md5 FAILED, no_cross = True).
+# Results trained from it are invalid and are ignored when read from the Jean Zay v8 exports made before the fix; the
+# reruns (jz_fix_tristar.sh + jz_resubmit_after_fix.sh) will come with the next export.
+INVALID_KEYS = {("TRISTAR_STD", "OURS_V8_SUPCON", 25), ("TRISTAR_STD", "OURS_V8_SUPCON", 50),
+                ("TRISTAR_STD", "V8_ABL_NO_FT_SSL", 5), ("TRISTAR_STD", "V8_ABL_NO_MOD_SUPCON", 5)}
+INVALID_SOURCES = ("jz_download_v8_2026-12-02", "jz_download_v8_2026-12-03", "jz_download_v8_2026-12-04")
+
+
 def load_results():
     jz = sorted(glob.glob(os.path.join(ROOT, "results", "jz_download_*", "results", "preds_jz_full", "per_split.csv")))
     # v8 runs on Jean Zay (jz_export_v8.sh: main table EUROSAT 50 / TRISTAR 25-50, ablations, mono-modal): most recent
@@ -76,8 +85,12 @@ def load_results():
         if not os.path.exists(path):
             continue
         used.append(os.path.relpath(path, ROOT))
+        stale = any(d in path for d in INVALID_SOURCES)
         for r in csv.DictReader(open(path)):
-            res[(r["dataset"], r["folder"], int(r["perc"]))][int(r["run"])] = 100 * float(r["f1_weighted"])
+            key = (r["dataset"], r["folder"], int(r["perc"]))
+            if stale and key in INVALID_KEYS:
+                continue                              # trained from the wrong TRISTAR encoders, see INVALID_KEYS
+            res[key][int(r["run"])] = 100 * float(r["f1_weighted"])
     # our method (and its v8 ablations): only complete results (all 5 splits) are reported
     # (also the competitors started from our encoders, *_OURSINIT: the new table only shows complete results)
     for key in [k for k in res if k[1] == OURS or k[1].startswith(("V8_ABL_", "V8_MONO_")) or k[1].endswith("_OURSINIT")]:

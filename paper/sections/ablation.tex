@@ -22,7 +22,8 @@ cross-modal term $\mathcal{L}_3$ accounts for a large part of this gain: removin
 performance on all the benchmarks (-5.3, -10.4 and -4.5 points). This is particularly evident on
 \textit{EuroSAT-MS-SAR}, where the variant without $\mathcal{L}_3$ (78.1) performs close to the variant without any
 pretraining (77.4), which indicates that, on this benchmark, almost all the benefit of the pretraining stems from
-the alignment between the two modalities, consistently with the analysis of Section~\ref{sec:knn}. Thirdly, the
+the alignment between the two modalities, consistently with the analysis of Section~\ref{sec:knn}. \todo{TRISTAR values of lambda = 0 (2.3) and beta = 0 (5.2) come from runs started from the wrong TRISTAR encoders (Jean Zay mix-up, found 2026-12-05): being rerun; re-check these sentences after the new export}
+Thirdly, the
 self-supervised loss on the unlabelled pairs during the fine-tuning ($\lambda > 0$) provides a consistent gain
 (2.8, 1.8 and 2.3 points), showing that the unlabelled data remain useful once the encoders have been pretrained.
 Fourthly, the modality-specific supervised contrastive losses ($\beta > 0$) have a negligible impact on
