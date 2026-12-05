@@ -333,20 +333,30 @@ def init_table(res):
          "per class: weighted F1 (\\%, mean$\\pm$std over 5 splits) of the three best competitors when their encoders "
          "start from the MAE encoders (as in Table~\\ref{tab:main}) and from our cross-modal pretrained encoders (only "
          "the initial encoder weights change, all the other settings being unchanged). In brackets the difference with "
-         "the MAE initialization. Best per column in bold.}",
+         "the MAE initialization. Avg.: average over the three benchmarks (shown when all of them are available). "
+         "Best per column in bold.}",
          "\\label{tab:init}", "\\setlength{\\tabcolsep}{4pt}",
-         "\\begin{tabular}{ll" + "c" * len(DATASETS) + "}", "\\toprule",
-         "Method & Initialization & " + " & ".join(name for _, name in DATASETS) + " \\\\", "\\midrule"]
+         "\\begin{tabular}{ll" + "c" * len(DATASETS) + "|c}", "\\toprule",
+         "Method & Initialization & " + " & ".join(name for _, name in DATASETS) + " & Avg. \\\\", "\\midrule"]
     rows = []
     for name, f_mae, f_ours in INIT_ROWS:
         rows.append((name, "MAE", [stats(res, ds, f_mae, INIT_BUDGET) for ds, _ in DATASETS], None))
         rows.append(("", "ours", [stats(res, ds, f_ours, INIT_BUDGET) for ds, _ in DATASETS], len(rows) - 1))
     rows.append(("\\method{}", "ours", [stats(res, ds, OURS, INIT_BUDGET) for ds, _ in DATASETS], None))
-    best = [ranks([r[2][j] for r in rows])[0] for j in range(len(DATASETS))]
+    # average over the benchmarks (only when the 3 cells are complete); shown as an extra column (mean, n=5 splits)
+    for r in rows:
+        c = r[2]
+        r[2].append((float(np.mean([x[0] for x in c])), 0.0, 1) if all(x is not None and x[2] == N_SPLITS for x in c)
+                    else None)
+    best = [ranks([r[2][j] if j < len(DATASETS) else (r[2][j] and (r[2][j][0], 0, N_SPLITS))
+                   for r in rows])[0] for j in range(len(DATASETS) + 1)]
     for i, (name, init, cells, ref) in enumerate(rows):
         txt = []
         for j, c in enumerate(cells):
-            t = fmt(c, best[j] == i)
+            if j == len(DATASETS):                    # average column: plain mean, no std / split count
+                t = "--" if c is None else (f"\\textbf{{{c[0]:.1f}}}" if best[j] == i else f"{c[0]:.1f}")
+            else:
+                t = fmt(c, best[j] == i)
             if ref is not None and c is not None and rows[ref][2][j] is not None:
                 t += f" ({c[0] - rows[ref][2][j][0]:+.1f})"
             txt.append(t)
