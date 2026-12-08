@@ -41,13 +41,12 @@ prototype in the joint embedding space.
 
 In summary, our contributions are threefold: (i) we introduce a new semi-supervised multi-modal framework that
 bridges self-supervised and semi-supervised learning by exploiting the cross-modal interaction both during the
-pretraining and during the fine-tuning; (ii) we show that the cross-modal alignment is the key component of the
-framework, and that the advantage of \method{} does not only stem from a better initialization of the encoders;
+pretraining and during the fine-tuning; (ii) we show that the cross-modal alignment is a key component of the
+framework, and that the representations it learns also benefit existing semi-supervised approaches, while \method{}
+keeps the best average performance when all the methods start from the same encoders;
 (iii) we provide an extensive comparison with baseline and state-of-the-art semi-supervised approaches on three
 multi-modal benchmarks and three label budgets. The findings clearly demonstrate the quality of \method{},
 especially when labelled samples are scarce.
-\todo{contribution (ii), second half, depends on the 'same initialization' experiment (Sec.~\ref{sec:init}),
-still running: rephrase or drop if its final results do not support it}
 
 The rest of the manuscript is organized as follows: related works are reviewed in Section~\ref{sec:related_work};
 Section~\ref{sec:method} introduces the proposed framework; the experimental assessment and the related results are

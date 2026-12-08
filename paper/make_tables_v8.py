@@ -69,6 +69,10 @@ ABL_ROWS = [
 INVALID_KEYS = {("TRISTAR_STD", "OURS_V8_SUPCON", 25), ("TRISTAR_STD", "OURS_V8_SUPCON", 50),
                 ("TRISTAR_STD", "V8_ABL_NO_FT_SSL", 5), ("TRISTAR_STD", "V8_ABL_NO_MOD_SUPCON", 5)}
 INVALID_SOURCES = ("jz_download_v8_2026-12-02", "jz_download_v8_2026-12-03", "jz_download_v8_2026-12-04")
+# TRISTAR lambda = 0 / beta = 0 are rerun on the WORKSTATION only (Jean Zay jobs cancelled, step 75); the Jean Zay export
+# keeps the old (invalid) rows in its per_split.csv when the checkpoint is missing, so these keys are ignored in EVERY
+# Jean Zay v8 export (found 2026-12-08 in jz_download_v8_2026-12-08).
+INVALID_KEYS_ANY_JZ = {("TRISTAR_STD", "V8_ABL_NO_FT_SSL", 5), ("TRISTAR_STD", "V8_ABL_NO_MOD_SUPCON", 5)}
 
 
 def load_results():
@@ -86,9 +90,10 @@ def load_results():
             continue
         used.append(os.path.relpath(path, ROOT))
         stale = any(d in path for d in INVALID_SOURCES)
+        jz_v8 = "preds_jz_v8" in path
         for r in csv.DictReader(open(path)):
             key = (r["dataset"], r["folder"], int(r["perc"]))
-            if stale and key in INVALID_KEYS:
+            if (stale and key in INVALID_KEYS) or (jz_v8 and key in INVALID_KEYS_ANY_JZ):
                 continue                              # trained from the wrong TRISTAR encoders, see INVALID_KEYS
             res[key][int(r["run"])] = 100 * float(r["f1_weighted"])
     # our method (and its v8 ablations): only complete results (all 5 splits) are reported

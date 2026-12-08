@@ -6,11 +6,10 @@
 Table~\ref{tab:main} reports the results of \method{} and of the competing approaches on the three benchmarks
 with 5, 25 and 50 labelled pairs per class.
 
-% Draft 2026-12-04 from the final tables (commit 1d2cc21). Numbers to re-check if the 5 missing competitor splits
+% Draft 2026-12-04 from the final tables (commit 1d2cc21); TRISTAR 25/50 updated 2026-12-08 after the rerun. Numbers to re-check if the 5 missing competitor splits
 % (SF/FC MAE init, Semi-ViT, Semi-SST on EuroSAT 25/50) change a best / second-best cell.
-\todo{TRISTAR pretraining mix-up on Jean Zay (2026-12-05): TRISTAR 25/50 labels of \method{} are being rerun; re-check this sentence (average, rank, gains, Wilcoxon) after the new export}
 Notably, \method{} systematically outperforms all the competing approaches, on the three benchmarks and for all the
-considered label budgets, achieving the best average F1-Score (71.5 vs.\ 58.9 achieved by the second best
+considered label budgets, achieving the best average F1-Score (71.9 vs.\ 58.9 achieved by the second best
 competitor, \textit{KDMvC}) as well as the best average rank.
 
 Concerning the \textit{SUN RGB-D} benchmark, \method{} outperforms all the competitors by a notable margin,
@@ -21,7 +20,7 @@ with 50 labelled pairs per class. Regarding the \textit{EuroSAT-MS-SAR} benchmar
 pretrained encoders achieve high scores and the margins are smaller. Nonetheless, \method{} still obtains the best
 results for all the label budgets (88.5, 94.6 and 96.0 vs.\ 86.7, 91.7 and 94.7 achieved by the best competitor) as
 well as the lowest standard deviation with 25 and 50 labelled pairs per class. Finally, on the \textit{TRISTAR}
-benchmark, our framework outperforms the best competitor by 11.6, 8.7 and 4.5 points\todo{8.7 and 4.5: TRISTAR 25/50, being rerun} in F1-Score with 5, 25 and
+benchmark, our framework outperforms the best competitor by 11.6, 10.0 and 6.4 points in F1-Score with 5, 25 and
 50 labelled pairs per class, respectively.
 
 Generally, differences are more pronounced when the amount of labelled pairs is low. For instance, with 5 labelled
@@ -34,7 +33,6 @@ exploit its pseudo-labels on the unlabelled data, which makes them more sensitiv
 information. This is particularly evident for \textit{FixMatch} and \textit{MSC}, which exhibit a high variability
 across splits with 5 labelled pairs per class (e.g., 52.5$\pm$9.2 and 33.1$\pm$12.2 on \textit{EuroSAT-MS-SAR}).
 
-\todo{TRISTAR pretraining mix-up on Jean Zay (2026-12-05): TRISTAR 25/50 labels of \method{} are being rerun; re-check this sentence (average, rank, gains, Wilcoxon) after the new export}
 To assess the significance of these results, we perform a one-sided Wilcoxon signed-rank test between \method{} and
 each competing approach on the 45 paired split-level results (three benchmarks, three label budgets and five
 splits, the same splits being used by all the methods), with Holm correction. Our framework achieves a higher
