@@ -9,8 +9,7 @@ with 5, 25 and 50 labelled pairs per class.
 % Draft 2026-12-04 from the final tables (commit 1d2cc21); TRISTAR 25/50 updated 2026-12-08 after the rerun. Numbers to re-check if the 5 missing competitor splits
 % (SF/FC MAE init, Semi-ViT, Semi-SST on EuroSAT 25/50) change a best / second-best cell.
 Notably, \method{} systematically outperforms all the competing approaches, on the three benchmarks and for all the
-considered label budgets, achieving the best average F1-Score (71.9 vs.\ 58.9 achieved by the second best
-competitor, \textit{KDMvC}) as well as the best average rank.
+considered label budgets, achieving the best average F1-Score (71.9 vs.\ 59.9 achieved by the second best competitor, \textit{Semi-ViT}) as well as the best average rank.
 
 Concerning the \textit{SUN RGB-D} benchmark, \method{} outperforms all the competitors by a notable margin,
 irrespective of the amount of labelled pairs (49.5, 65.1 and 72.1 vs.\ 29.3, 45.9 and 53.9 achieved by the best
@@ -18,7 +17,7 @@ competitor, \textit{Semi-ViT}, with 5, 25 and 50 labelled pairs per class, respe
 only 5 labelled pairs per class, our framework already outperforms nine of the eleven competing approaches trained
 with 50 labelled pairs per class. Regarding the \textit{EuroSAT-MS-SAR} benchmark, all the approaches starting from
 pretrained encoders achieve high scores and the margins are smaller. Nonetheless, \method{} still obtains the best
-results for all the label budgets (88.5, 94.6 and 96.0 vs.\ 86.7, 92.5 and 94.7 achieved by the best competitor) as
+results for all the label budgets (88.5, 94.6 and 96.0 vs.\ 86.7, 92.8 and 94.7 achieved by the best competitor) as
 well as the lowest standard deviation with 25 and 50 labelled pairs per class. Finally, on the \textit{TRISTAR}
 benchmark, our framework outperforms the best competitor by 11.6, 10.0 and 6.4 points in F1-Score with 5, 25 and
 50 labelled pairs per class, respectively.
@@ -33,7 +32,7 @@ each competing approach on the 45 paired split-level results (three benchmarks, 
 splits, the same splits being used by all the methods), with Holm correction. Our framework achieves a higher
 F1-Score than each competitor with complete results in all the 45 paired comparisons, and the improvement is
 statistically significant for all of them (Holm-adjusted $p < 10^{-12}$).
-\todo{Semi-ViT and Semi-SST (EuroSAT 25 split 3 still running on Jean Zay) are tested once their runs are complete; re-check then the best EuroSAT-25 competitor (Semi-ViT, 92.5 on 4 splits) and the second best average (KDMvC 58.9; Semi-ViT may exceed it).}
+\todo{Semi-SST (EuroSAT 25 split 3, running on Jean Zay) is tested once its run is complete.}
 
 
 MSC exhibits a strong degradation in the low-label regime: its test performance reaches a maximum in the first part

@@ -3,7 +3,7 @@
 TMLR criterion: *are the claims supported by accurate, convincing and clear evidence?*
 Every number below was checked against the generated tables (`paper_tmlr/tables/`) and the per-split results
 (`paper/make_tables_v8.py` sources). **2026-12-09: A1, A2, A4 and B1–B12 applied (author's agreement) to both versions (paper/ and paper_tmlr/; B12 TMLR
-only). A3 and A5 wait for the pending runs (section D); the β TRISTAR value is a \todo in ablation.tex.**
+only). Evening update: Semi-ViT EuroSAT 25 split 3 done (94.22) -> A1 = 92.8, A5 = Semi-ViT second best (59.9), applied. A3 waits for the pending runs (section D); the β TRISTAR value is a \todo in ablation.tex.**
 
 Status legend: **WRONG** (contradicted by the data) · **STALE** (outdated value or todo) · **UNSUPPORTED** (no
 evidence in the paper) · **SOFTEN** (true, but phrased stronger than the evidence) · OK (checked, no change).
