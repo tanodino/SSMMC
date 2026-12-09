@@ -50,6 +50,14 @@ MAIN_ROWS = [
     ("Semi-supervised", "MSC_V5", "MSC"),
     ("Ours", "OURS_V8_SUPCON", "Ours"),
 ]
+# initialization of each method's encoders, shown as a small symbol next to its name in the main table (author's choice
+# 2026-12-09, option 1): o = random (from scratch), * (bullet) = MAE encoders pretrained per modality on the unlabelled
+# training images; no symbol for our method (author 2026-12-09: the cross-modal pretraining is part of the proposed
+# approach, its main contribution)
+INIT_SYMBOL = {"scratch": "$^{\\circ}$", "mae": "$^{\\bullet}$", "ours": ""}
+MAIN_INIT = {"SF": "scratch", "FC": "scratch", "SF_MAE": "mae", "FC_MAE": "mae", "FIXMATCH_WRN_SF": "scratch",
+             "SEMIVIT_FC": "mae", "SEMISST_FC": "mae", "TCGM": "scratch", "TCGM_V2": "mae", "KDMvC_V3": "mae",
+             "MSC_V5": "mae", "OURS_V8_SUPCON": "ours"}
 # ablation table (5 labels per class): (folder, display name)
 ABL_BUDGET = 5
 # v8 plan (2026-11-30, folders to be agreed / trained; "--" until all 5 splits exist)
@@ -194,20 +202,22 @@ def main_table(res):
          "average rank over the same settings (lower is better), both computed for the "
          f"{len(complete)} methods with complete results. $^\\dagger$: our method is significantly better "
          "(one-sided Wilcoxon signed-rank test on the 45 paired split-level results, Holm correction, "
-         f"$\\alpha={ALPHA}$); tested only for methods with complete results.}}",
+         f"$\\alpha={ALPHA}$); tested only for methods with complete results. Initialization of the encoders: "
+         "$^{\\circ}$ random (from scratch), $^{\\bullet}$ MAE pretraining of each modality on the unlabelled "
+         "training images.}",
          "\\label{tab:main}", "\\setlength{\\tabcolsep}{2.5pt}", "\\resizebox{\\textwidth}{!}{%",
          "\\begin{tabular}{l" + "ccc" * len(DATASETS) + "|cc}", "\\toprule",
          " & " + " & ".join(f"\\multicolumn{{3}}{{c}}{{{name}}}" for _, name in DATASETS) + " & & \\\\",
          " ".join(f"\\cmidrule(lr){{{2 + 3 * k}-{4 + 3 * k}}}" for k in range(len(DATASETS))),
          "Method & " + " & ".join(str(p) for _ in DATASETS for p in BUDGETS) + " & Avg. & Rank \\\\", "\\midrule"]
     group = None
-    for i, (g, _, name) in enumerate(MAIN_ROWS):
+    for i, (g, folder, name) in enumerate(MAIN_ROWS):
         if g != group:
             if group is not None:
                 L.append("\\midrule")
             L.append(f"\\multicolumn{{{n_cols}}}{{l}}{{\\textit{{{g}}}}} \\\\")
             group = g
-        L.append(name + ("$^\\dagger$" if i in signif else "") + " & " + " & ".join(fmt(grid[i][j], best[j] == i, second[j] == i)
+        L.append(name + INIT_SYMBOL[MAIN_INIT[folder]] + ("$^\\dagger$" if i in signif else "") + " & " + " & ".join(fmt(grid[i][j], best[j] == i, second[j] == i)
                                          for j in range(len(cols))) + " & " + extra(i) + " \\\\")
     L += ["\\bottomrule", "\\end{tabular}}", "\\end{table}"]
     return "\n".join(L) + "\n"
