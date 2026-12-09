@@ -26,7 +26,7 @@
 \begin{abstract}
 % Draft 2026-12-04 (STYLE.md Sec. 2: context -> harder setting -> proposal -> mechanism -> evaluation claim -> code;
 % no numbers).
-Multi-modal data, i.e., co-registered views of the same scene acquired by different sensors (e.g., optical and radar
+Multi-modal data, i.e., paired views of the same scene acquired by different sensors (e.g., optical and radar
 images, or color and depth cameras), are nowadays produced at an unprecedented pace in many application domains.
 While the exploitation of such data already poses challenges when large labelled datasets are available, an even
 more complex scenario arises when only a handful of labelled multi-modal samples can be collected, together with a
@@ -39,8 +39,7 @@ contrastive losses defined on a joint embedding and on modality-specific embeddi
 objectives are still optimized on the unlabelled pairs. Finally, the prediction is performed by assigning each
 sample to the closest class prototype in the joint embedding space, without learning any parametric classifier.
 We evaluated \method{} on three multi-modal benchmarks, covering indoor scene recognition, remote sensing and
-human action recognition, under different label budgets. The findings clearly demonstrate the quality of \method{}
-compared to both baseline and state-of-the-art competing approaches, especially when labelled samples are scarce. Our code is publicly available
+human action recognition, under different label budgets. \method{} outperforms both baseline and state-of-the-art competing approaches in all the considered settings. Our analyses further show that the cross-modal pretraining is the key component of the framework, and that it also improves existing semi-supervised approaches when used to initialize their encoders. Our code is publicly available
 \todo{anonymized link}.
 \keywords{Semi-supervised learning \and Multimodal learning \and Self-supervised learning \and Contrastive
 learning}

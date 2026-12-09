@@ -18,19 +18,14 @@ competitor, \textit{Semi-ViT}, with 5, 25 and 50 labelled pairs per class, respe
 only 5 labelled pairs per class, our framework already outperforms nine of the eleven competing approaches trained
 with 50 labelled pairs per class. Regarding the \textit{EuroSAT-MS-SAR} benchmark, all the approaches starting from
 pretrained encoders achieve high scores and the margins are smaller. Nonetheless, \method{} still obtains the best
-results for all the label budgets (88.5, 94.6 and 96.0 vs.\ 86.7, 91.7 and 94.7 achieved by the best competitor) as
+results for all the label budgets (88.5, 94.6 and 96.0 vs.\ 86.7, 92.5 and 94.7 achieved by the best competitor) as
 well as the lowest standard deviation with 25 and 50 labelled pairs per class. Finally, on the \textit{TRISTAR}
 benchmark, our framework outperforms the best competitor by 11.6, 10.0 and 6.4 points in F1-Score with 5, 25 and
 50 labelled pairs per class, respectively.
 
-Generally, differences are more pronounced when the amount of labelled pairs is low. For instance, with 5 labelled
+On \textit{SUN RGB-D} and \textit{TRISTAR}, the differences are more pronounced when the amount of labelled pairs is low. For instance, with 5 labelled
 pairs per class, \method{} demonstrates a 20-point increase in F1-Score over the second best competitor on
-\textit{SUN RGB-D} and a 12-point increase on \textit{TRISTAR}. This point can be related to the design of our
-framework, which never learns a parametric classifier on top of the encoders: the labelled pairs are only used to
-organize the joint embedding space via supervised contrastive losses, and the prediction relies on class
-prototypes. Conversely, the competing approaches learn a classifier on the labelled pairs and, in most cases,
-exploit its pseudo-labels on the unlabelled data, which makes them more sensitive to the scarcity of labelled
-information. This is particularly evident for \textit{FixMatch} and \textit{MSC}, which exhibit a high variability
+\textit{SUN RGB-D} and a 12-point increase on \textit{TRISTAR}. Our analyses (Sections~\ref{sec:ablation} and~\ref{sec:init}) indicate that a large part of this advantage stems from the cross-modal pretraining, which provides more discriminative encoders than the MAE ones adopted by the competing approaches. Additionally, \method{} does not exploit pseudo-labels: the labelled pairs are only used to organize the joint embedding space via supervised contrastive losses, and the prediction relies on class prototypes. Conversely, most of the competing approaches exploit the pseudo-labels of a classifier learnt on the few labelled pairs, which makes them sensitive to the errors of such a classifier when labelled information is scarce. This is particularly evident for \textit{FixMatch} and \textit{MSC}, which exhibit a high variability
 across splits with 5 labelled pairs per class (e.g., 52.5$\pm$9.2 and 33.1$\pm$12.2 on \textit{EuroSAT-MS-SAR}).
 
 To assess the significance of these results, we perform a one-sided Wilcoxon signed-rank test between \method{} and
@@ -38,8 +33,7 @@ each competing approach on the 45 paired split-level results (three benchmarks, 
 splits, the same splits being used by all the methods), with Holm correction. Our framework achieves a higher
 F1-Score than each competitor with complete results in all the 45 paired comparisons, and the improvement is
 statistically significant for all of them (Holm-adjusted $p < 10^{-12}$).
-\todo{the four competitors with missing splits (SF and FC (MAE init), Semi-ViT, Semi-SST: 5 splits on EuroSAT
-25/50) are tested once their runs are complete.}
+\todo{Semi-ViT and Semi-SST (EuroSAT 25 split 3 still running on Jean Zay) are tested once their runs are complete; re-check then the best EuroSAT-25 competitor (Semi-ViT, 92.5 on 4 splits) and the second best average (KDMvC 58.9; Semi-ViT may exceed it).}
 
 
 MSC exhibits a strong degradation in the low-label regime: its test performance reaches a maximum in the first part

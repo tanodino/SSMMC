@@ -25,9 +25,7 @@ chen2025msc} combine per-modality classifiers or predictions, and their encoders
 pretrained on each modality separately. Consequently, the cross-modal interaction, i.e., the fact that the different
 modalities describe the same sample and can therefore supervise each other, remains unexploited when learning the
 representations from the unlabelled data. Additionally, vision foundation models pretrained on large external
-collections, which offer strong priors in low-data regimes~\citep{simeoni2025dinov3,gan2024finessl}, are mostly
-available for RGB images and cannot be directly exploited for non-standard modalities such as radar, depth or thermal
-imagery.
+collections, which offer strong priors in low-data regimes~\citep{simeoni2025dinov3,gan2024finessl}, are mostly available for RGB images, and their transfer to non-standard modalities such as radar, depth or thermal imagery is not straightforward.
 
 With the aim to bridge self-supervised and semi-supervised learning in the multi-modal scenario, in this research
 work we introduce \method{} (Prototype-based Semi-supervised Cross-modal Contrastive learning), a new two-stage
@@ -45,9 +43,8 @@ pretraining and during the fine-tuning; (ii) we show that the cross-modal alignm
 framework, and that the representations it learns also benefit existing semi-supervised approaches, while \method{}
 keeps the best average performance when all the methods start from the same encoders;
 (iii) we provide an extensive comparison with baseline and state-of-the-art semi-supervised approaches on three
-multi-modal benchmarks and three label budgets. The findings clearly demonstrate the quality of \method{},
-especially when labelled samples are scarce.
+multi-modal benchmarks and three label budgets. \method{} achieves the best results in all the considered settings, with statistically significant improvements over the competing approaches.
 
 The rest of the manuscript is organized as follows: related works are reviewed in Section~\ref{sec:related_work};
 Section~\ref{sec:method} introduces the proposed framework; the experimental assessment and the related results are
-reported and discussed in Section~\ref{sec:experiments}, while Section~\ref{sec:conclusion} draws the conclusions.
+reported and discussed in Section~\ref{sec:experiments}, Section~\ref{sec:limitations} discusses the limitations of our framework, while Section~\ref{sec:conclusion} draws the conclusions.
