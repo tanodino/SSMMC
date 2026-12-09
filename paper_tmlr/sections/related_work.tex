@@ -32,10 +32,7 @@ authors propose TCGM, an information-theoretic framework that trains one classif
 total correlation among their predictions on the unlabelled data. KDMvC~\citep{wang2024kdmvc} integrates knowledge
 distillation into semi-supervised multi-view classification, a teacher built from all the views guiding the
 view-specific students, while MSC~\citep{chen2025msc} learns from the complementarity between modalities and between
-learning strategies to improve the pseudo-labels on the unlabelled samples. Similarly to the single-modal approaches,
-these methods inject the label information through classifiers trained on the labelled samples, and their encoders
-are either randomly initialized or pretrained on each modality separately: the cross-modal interaction is only
-exploited at the level of the predictions, and never to learn the representations from the unlabelled data.
+learning strategies to improve the pseudo-labels on the unlabelled samples. More recently, M2CP\citep{chen2021m2cp} learns from the point clouds, meshes and images of 3D objects by enforcing an instance-level contrastive consistency between modalities together with a multimodal contrastive prototype loss, extended to the unlabelled samples via pseudo-labels, while STiL\citep{du2025stil} couples a disentangled contrastive consistency between tabular and image data with consensus-guided pseudo-labelling and prototype-guided label smoothing. Similarly to the single-modal approaches, these methods inject the label information through classifiers trained on the labelled samples and rely on their predictions or pseudo-labels on the unlabelled data. In most of them, the encoders are either randomly initialized or pretrained on each modality separately, and the cross-modal interaction is exploited at the level of the predictions; when cross-modal objectives are used to learn the representations, as in M2CP and STiL, they are optimized jointly with pseudo-labelling, without a dedicated self-supervised pretraining stage.
 
 \textbf{Self-Supervised and Contrastive Representation Learning.} Contrastive self-supervised methods learn
 representations by pulling together different views of the same sample while pushing apart views of different

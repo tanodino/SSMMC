@@ -20,11 +20,7 @@ connection between self-supervised and semi-supervised learning, showing that re
 provide a strong starting point for learning with few labels~\citep{zhai2019s4l,chen2020simclrv2}. For instance,
 Semi-ViT~\citep{cai2022semivit} firstly pretrains a Vision Transformer as a Masked Autoencoder~\citep{he2022mae} and
 then fine-tunes it in a semi-supervised fashion. Nevertheless, this connection remains largely underexplored for
-multi-modal data. The few semi-supervised approaches tailored to multi-modal data~\citep{sun2020tcgm,wang2024kdmvc,
-chen2025msc} combine per-modality classifiers or predictions, and their encoders are either randomly initialized or
-pretrained on each modality separately. Consequently, the cross-modal interaction, i.e., the fact that the different
-modalities describe the same sample and can therefore supervise each other, remains unexploited when learning the
-representations from the unlabelled data. Additionally, vision foundation models pretrained on large external
+multi-modal data. The semi-supervised approaches tailored to multi-modal data~\citep{sun2020tcgm,wang2024kdmvc,chen2025msc,chen2021m2cp,du2025stil} mainly combine per-modality classifiers or predictions and rely on pseudo-labels, while their encoders are either randomly initialized or pretrained on each modality separately. Consequently, the cross-modal interaction, i.e., the fact that the different modalities describe the same sample and can therefore supervise each other, is mostly exploited at the level of the predictions, and dedicated self-supervised cross-modal pretraining stages have received little attention in this context. Additionally, vision foundation models pretrained on large external
 collections, which offer strong priors in low-data regimes~\citep{simeoni2025dinov3,gan2024finessl}, are mostly available for RGB images, and their transfer to non-standard modalities such as radar, depth or thermal imagery is not straightforward.
 
 With the aim to bridge self-supervised and semi-supervised learning in the multi-modal scenario, in this research
