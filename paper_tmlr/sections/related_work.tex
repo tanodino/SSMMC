@@ -1,0 +1,59 @@
+\section{Related Work}
+\label{sec:related_work}
+% Draft 2 2026-12-04, aligned with the author's main message (self-/semi-supervised connection underexplored for
+% multi-modal data, cross-modal interaction unexploited). (STYLE.md Sec. 4 and 11): run-in headings, citations as subjects, limitations mostly stated in the
+% introduction, final positioning sentence naming the closest works. References added on 2026-12-04 to be checked.
+In this section, we firstly provide a brief recap of semi-supervised learning strategies, then we focus on
+semi-supervised approaches for multi-modal data and, finally, we discuss self-supervised and contrastive
+representation learning, on which our framework is built.
+
+\textbf{Semi-Supervised Learning.} Early deep semi-supervised approaches enforced the consistency of the predictions
+under perturbations of the input or of the model, as in Mean Teacher~\citep{tarvainen2017meanteacher}, where the
+targets are provided by an exponential moving average of the model weights. FixMatch~\citep{sohn2020fixmatch}
+combines consistency regularization and pseudo-labelling: the confident predictions on weakly augmented unlabelled
+samples are used as targets for their strongly augmented versions. Following works extended this paradigm by adapting
+the confidence threshold to the learning status of each class, as in FlexMatch~\citep{zhang2021flexmatch}, or by
+weighting the pseudo-labels according to their confidence, as in SoftMatch~\citep{chen2023softmatch}. In recent
+years, the advances in self-supervised learning have also fostered new research on its connection with
+semi-supervised learning. S4L~\citep{zhai2019s4l} adds self-supervised pretext tasks to the semi-supervised objective,
+while SimCLRv2~\citep{chen2020simclrv2} shows that a large network pretrained with a contrastive objective, then
+fine-tuned on the labelled data and distilled on the unlabelled ones, is a strong semi-supervised learner. In
+Semi-ViT~\citep{cai2022semivit}, an encoder pretrained with a Masked Autoencoder (MAE)~\citep{he2022mae} is firstly
+fine-tuned on the labelled data and then trained with an EMA teacher and a probabilistic pseudo mixup, while
+Semi-SST~\citep{zhao2025sst} adopts a self-training strategy with self-adaptive thresholds. In a very recent
+work~\citep{gan2024finessl}, foundation models pretrained on large external collections are fine-tuned for
+semi-supervised learning. It is worth noting that all these strategies are designed for a single modality and
+derive the supervision on the unlabelled data from a parametric classifier.
+
+\textbf{Multi-Modal Semi-Supervised Learning.} One of the first strategies to exploit several views of the same
+samples in a semi-supervised setting is co-training~\citep{blum1998cotraining}, where a classifier is trained on each
+view and the confident predictions of one classifier are used to train the other. In \citet{sun2020tcgm}, the
+authors propose TCGM, an information-theoretic framework that trains one classifier per modality by maximizing the
+total correlation among their predictions on the unlabelled data. KDMvC~\citep{wang2024kdmvc} integrates knowledge
+distillation into semi-supervised multi-view classification, a teacher built from all the views guiding the
+view-specific students, while MSC~\citep{chen2025msc} learns from the complementarity between modalities and between
+learning strategies to improve the pseudo-labels on the unlabelled samples. Similarly to the single-modal approaches,
+these methods inject the label information through classifiers trained on the labelled samples, and their encoders
+are either randomly initialized or pretrained on each modality separately: the cross-modal interaction is only
+exploited at the level of the predictions, and never to learn the representations from the unlabelled data.
+
+\textbf{Self-Supervised and Contrastive Representation Learning.} Contrastive self-supervised methods learn
+representations by pulling together different views of the same sample while pushing apart views of different
+samples, either with large batches, as in SimCLR~\citep{chen2020simclr}, or with a memory queue, as in
+MoCo~\citep{he2020moco}, whereas MAE~\citep{he2022mae} reconstructs masked image patches. When several modalities are
+available, the correspondence between them provides a natural source of supervision:
+CMC~\citep{tian2020cmc} maximizes the agreement between different views of the same scene, and
+CLIP~\citep{radford2021clip} aligns images and texts in a shared embedding space. The contrastive principle has also
+been extended to the supervised setting~\citep{khosla2020supcon}, where all the samples of the same class are
+considered as positives, while distance-based classifiers such as the nearest class mean~\citep{mensink2013ncm} and
+prototypical networks~\citep{snell2017prototypical} assign each sample to the class whose prototype is the closest in
+the embedding space.
+
+In this work we propose a different framework for semi-supervised multi-modal classification that brings the
+connection between self-supervised and semi-supervised learning, so far investigated in the mono-modal
+scenario~\citep{zhai2019s4l,chen2020simclrv2,cai2022semivit}, to multi-modal data. Our approach is also based on a
+cross-modal contrastive pretraining, as \citet{tian2020cmc}, but it exploits the cross-modal interaction during the
+semi-supervised fine-tuning as well and, contrary to the semi-supervised methods discussed above, it never learns a
+parametric classifier: the labelled pairs are exploited via supervised contrastive losses~\citep{khosla2020supcon}
+and the prediction relies on class prototypes, so that the whole training procedure remains in the distance-based
+setting of the pretraining.

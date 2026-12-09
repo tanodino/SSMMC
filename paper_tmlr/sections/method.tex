@@ -1,0 +1,112 @@
+\section{Proposed Method}
+\label{sec:method}
+% Draft 2 (2026-11-30): v8 version of the method (ssl_pretrained_classif_v8_supcon.py): final CLS tokens, supervised
+% contrastive fine-tuning (joint + per-modality), nearest-class-mean prediction. Replaces the v7 description (layer
+% fusion + linear classifier trained with CE), see git history.
+% Figure source: figures/framework_v4.py (repository root) -> paper/figures/framework_v8.pdf
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/framework_v8.pdf}
+  \caption{General overview of \method{}. (a) Self-supervised pretraining on unlabelled pairs: each modality is
+  processed by its own ViT encoder $E_m$, and the encoders are trained with two within-modality contrastive losses
+  ($\mathcal{L}_1$, $\mathcal{L}_2$, heads $g_m$) and a cross-modal contrastive loss ($\mathcal{L}_3$, heads $h_m$).
+  (b) Semi-supervised fine-tuning: the final CLS tokens $c_1$ and $c_2$ of the labelled pairs (two augmented views
+  per pair) are mapped to a joint embedding $z=\phi([c_1 \Vert c_2])$ and to two modality-specific embeddings
+  $p_m=\psi_m(c_m)$, on which supervised contrastive losses are optimized, while the self-supervised losses of (a)
+  are still optimized on the unlabelled pairs. (c) Inference: a test pair is assigned to the class whose prototype
+  (mean joint embedding of the labelled pairs of that class) is the most similar to its joint embedding $z$. Only
+  $E_1$, $E_2$, $\phi$ and the class prototypes are kept at inference time.}
+  \label{fig:framework}
+\end{figure}
+
+The proposed framework, named \method{} (\textit{Pro}totype-based \textit{Se}mi-supervised \textit{C}ross-modal
+\textit{Co}ntrastive learning) and depicted in Figure~\ref{fig:framework}, consists of two independent branches, one for each
+modality, which are first pretrained on the unlabelled data with a combination of within-modality and cross-modal
+contrastive objectives (Figure~\ref{fig:framework}(a)) and then fine-tuned on both labelled and unlabelled data
+(Figure~\ref{fig:framework}(b)). Differently from the standard practice that stacks a classifier trained with the
+cross-entropy loss on top of the pretrained encoders, \method{} keeps the whole training procedure in the
+distance-based setting of the pretraining: the labelled pairs are exploited via supervised contrastive
+losses~\citep{khosla2020supcon} and the prediction is performed via a nearest class mean rule in the learnt joint
+embedding space (Figure~\ref{fig:framework}(c)).
+
+\subsection{Notation and Definitions}
+\label{sec:notation}
+We consider two co-registered modalities $M_1$ and $M_2$. Let $\mathcal{L} := \{(x_1^{(i)}, x_2^{(i)},
+y^{(i)})\}_{i=1}^{N_l}$ be the set of labelled pairs, where $x_m^{(i)}$ is the image of the $i$-th sample in modality
+$M_m$ and $y^{(i)} \in \{1, \ldots, K\}$ its class, and $\mathcal{U} := \{(x_1^{(j)}, x_2^{(j)})\}_{j=1}^{N_u}$ the
+set of unlabelled pairs, with $N_l \ll N_u$. Each modality is processed by its own Vision Transformer
+(ViT)~\citep{dosovitskiy2021vit} encoder $E_m$, and we denote by $c_m = E_m(x_m) \in \mathbb{R}^{d}$ the final CLS
+token of the encoder. The goal is to learn, from $\mathcal{L} \cup \mathcal{U}$, a classifier that predicts the
+class of a new pair $(x_1, x_2)$. \todo{the same notation $\mathcal{L}$ is used for the labelled set and the losses
+(STYLE.md convention): rename the labelled set (e.g., $\mathcal{D}_l$) if reviewers may be confused}
+
+\subsection{Cross-Modal Self-Supervised Pretraining}
+\label{sec:pretraining}
+In the first stage, the two encoders are pretrained on the images of all the training pairs, without accessing any
+label. For each pair, two augmented views are generated for each modality. The first two terms of the pretraining
+objective are within-modality contrastive losses, in the spirit of SimCLR~\citep{chen2020simclr}: the CLS tokens of
+the two views of modality $M_m$ are mapped by a projection head $g_m$ and the NT-Xent loss $\ell$ with temperature
+$\tau_{intra}$ is applied, so that the two views of the same image are close while the views of different images are
+pushed apart:
+\begin{equation}
+  \mathcal{L}_m = \ell\big(g_m(c_m^{a}), g_m(c_m^{b}); \tau_{intra}\big), \qquad m \in \{1, 2\},
+\end{equation}
+where $c_m^{a}$ and $c_m^{b}$ are the CLS tokens of the two views. The third term is a cross-modal contrastive loss,
+which aligns the two modalities of the same pair through a second couple of heads $h_1$ and $h_2$, the positive of
+a sample being its counterpart in the other modality:
+\begin{equation}
+  \mathcal{L}_3 = \tfrac{1}{2}\big[\ell\big(h_1(c_1^{a}), h_2(c_2^{a}); \tau_{cross}\big) +
+  \ell\big(h_1(c_1^{b}), h_2(c_2^{b}); \tau_{cross}\big)\big].
+\end{equation}
+The pretraining loss is defined as the sum of the three terms, $\mathcal{L}_{pre} = \mathcal{L}_1 + \mathcal{L}_2 +
+\mathcal{L}_3$. We underline that the dedicated heads $h_m$ make it possible to align the two modalities without
+forcing the representations used by the within-modality losses to coincide, so that each encoder can still retain
+modality-specific information.
+
+\subsection{Semi-Supervised Fine-Tuning}
+\label{sec:finetuning}
+In the second stage, the pretrained encoders are fine-tuned exploiting both $\mathcal{L}$ and $\mathcal{U}$. Two
+new modules are introduced on top of the final CLS tokens: a fusion network $\phi$ (a two-layer MLP) that maps the
+concatenation of the two CLS tokens to a joint embedding $z = \phi([c_1 \Vert c_2])$, and two linear heads $\psi_1$
+and $\psi_2$ that map each CLS token to a modality-specific embedding $p_m = \psi_m(c_m)$.
+
+The first term of the fine-tuning objective is directly related to the downstream classification task. Instead of a
+classifier trained with the cross-entropy loss, we adopt the supervised contrastive loss~\citep{khosla2020supcon},
+which is consistent with the contrastive objectives used to pretrain the encoders. Given a batch of $B$ labelled
+pairs, each one seen in two augmented views, and the normalized embeddings $\{\hat{e}_i\}_{i=1}^{2B}$, the loss
+reads:
+\begin{equation}
+  \mathcal{L}_{SC}(\{\hat{e}_i\}) = -\frac{1}{2B} \sum_{i=1}^{2B} \frac{1}{|P(i)|} \sum_{p \in P(i)}
+  \log \frac{\exp(\hat{e}_i^{\top} \hat{e}_p / \tau)}{\sum_{a \neq i} \exp(\hat{e}_i^{\top} \hat{e}_a / \tau)},
+\end{equation}
+where $P(i)$ is the set of the embeddings of the batch, other than $\hat{e}_i$, with the same class as $i$, and
+$\tau$ is a temperature. This loss is applied to the joint embedding, $\mathcal{L}_{SC}^{(z)}$, so that the pairs of
+the same class are grouped together in the joint space, and to each modality-specific embedding,
+$\mathcal{L}_{SC}^{(m)}$, with the aim to keep each encoder discriminative on its own and to prevent the joint
+embedding from relying on only one of the two modalities. Note that, in the modality-specific terms, positives and
+negatives are taken within the same modality: the two modalities are not forced to be projected to the same
+location, the cross-modal alignment being already handled by $\mathcal{L}_3$.
+
+The second term preserves the structure learnt during the pretraining: the self-supervised losses $\mathcal{L}_1$,
+$\mathcal{L}_2$ and $\mathcal{L}_3$, with the heads $g_m$ and $h_m$ inherited from the first stage, are still
+optimized on the unlabelled pairs. The overall fine-tuning loss is defined as:
+\begin{equation}
+  \mathcal{L}_{ft} = \mathcal{L}_{SC}^{(z)} + \beta\,\big(\mathcal{L}_{SC}^{(1)} + \mathcal{L}_{SC}^{(2)}\big) +
+  \lambda\,\big(\mathcal{L}_1 + \mathcal{L}_2 + \mathcal{L}_3\big),
+\end{equation}
+where the supervised terms are computed on the labelled pairs and the self-supervised ones on the unlabelled pairs,
+and $\beta$ and $\lambda$ weight the modality-specific and the self-supervised terms, respectively.
+\todo{Algorithm box with the training procedure (STYLE.md), referenced by line numbers}
+
+\subsection{Inference}
+\label{sec:inference}
+Since no classifier is learnt, the prediction is performed with a nearest class mean rule~\citep{mensink2013ncm,snell2017prototypical} in the joint embedding
+space. At the end of the training, a prototype $\mu_k$ is computed for each class $k$ as the normalized average of
+the normalized joint embeddings of the (non-augmented) labelled pairs of that class, and stored with the model. A
+test pair $(x_1, x_2)$ is assigned to the class of the most similar prototype:
+\begin{equation}
+  \hat{y} = \arg\max_{k \in \{1, \ldots, K\}} \cos\big(\phi([E_1(x_1) \Vert E_2(x_2)]), \mu_k\big).
+\end{equation}
+This rule has no additional parameter to learn, which is beneficial when only few labelled pairs are available, and
+it directly exploits the geometry of the embedding space shaped by the contrastive objectives of both stages.

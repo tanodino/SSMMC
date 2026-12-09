@@ -1,0 +1,100 @@
+% Revised 2026-12-04 against SHeDD and DisCoM-KD (papers/own). Numbers checked against the generated tables.
+
+\subsection{Quality of the Pretrained Representations}
+\label{sec:knn}
+With the aim to assess the quality of the representations learnt by our cross-modal pretraining, independently of
+the subsequent fine-tuning stage, we evaluate the frozen encoders of each modality via $k$-NN classification. More
+precisely, for each modality we extract the final CLS token of the test images and we assign them the label of
+their $k=5$ nearest labelled samples (5 per class, i.e., the labelled set of each split) according to the cosine
+similarity, with a similarity-weighted vote. We compare the encoders obtained with our pretraining (L1+L2+L3) with
+the ones obtained with the same pretraining without the cross-modal term (L1+L2), which corresponds to a SimCLR
+pretraining of each modality with exactly the same recipe and budget, and with the MAE encoders adopted by the
+competing approaches. Results are reported in Table~\ref{tab:knn}.
+
+\input{tables/knn_table}
+
+We can observe that the representations learnt by our pretraining are systematically more discriminative than the
+MAE ones, for all the modalities of the three benchmarks, with gains ranging from 7.6 points (SAR on
+\textit{EuroSAT-MS-SAR}) to 25.6 points (MS on \textit{EuroSAT-MS-SAR}). When the cross-modal term is removed from
+the pretraining (SimCLR column), the quality of the encoders decreases for all the modalities, even if with different
+margins: the gain provided by $\mathcal{L}_3$ is large for MS (19.3 points), RGB (7.0), SAR and Thermal (4.3), while
+it is limited for the Depth modality on \textit{SUN RGB-D} (0.6) and \textit{TRISTAR} (1.5). This behaviour
+underlines that the cross-modal alignment does not only make the two representations consistent, but it also acts
+as an additional source of supervision for each modality, the other modality providing a complementary view of the
+same scene. We underline that these gains are obtained without exploiting any label during the pretraining.
+
+\subsection{Competing Approaches with the Same Initialization}
+\label{sec:init}
+% plan (E9), AGREED with the author 2026-12-04: controlled comparison, 5 labelled pairs per class, 3 datasets x 5 splits;
+% the 3 best competitors of Table main (Semi-ViT, TCGM (MAE init), KDMvC) restarted from OUR pretrained encoders
+% (<DS>/PRETRAIN_V2, L1 + L2 + L3), ONLY the initial encoder weights change (new scripts tcgm_main_v3.py,
+% kdmvc_training_v4.py, baselines_main_v6.py + semivit_main_v2.py, init loader ours_init.py); folders *_OURSINIT.
+% SUN RGB-D on the workstation (logs/oursinit), EuroSAT / TRISTAR on Jean Zay (submit_oursinit_v100.sh).
+% Results shown only when all 5 splits are available. Supervised FC from our encoders (Semi-ViT stage 1) is a by-product:
+% SUN RGB-D 44.3 (vs 26.1 with MAE), mention in the text only if useful.
+Since the pretraining stage is the most important component of our framework (Section~\ref{sec:ablation}), a natural
+question is whether the advantage of \method{} over the competing approaches simply stems from a better
+initialization of the encoders. With the aim to answer this question, we restart the three best competitors of
+Table~\ref{tab:main} (\textit{Semi-ViT}, \textit{TCGM (MAE init)} and \textit{KDMvC}) from the encoders learnt by our
+cross-modal pretraining instead of the MAE ones. To set up a controlled comparison, only the initial weights of the
+encoders change: the architecture, the training procedure and all the hyperparameters of each competitor are kept
+exactly as in the main comparison, and no further tuning is performed, since no validation set is available. In
+this setting, all the methods start from the same encoders, so that the comparison isolates the contribution of the
+semi-supervised fine-tuning and inference strategies. Table~\ref{tab:init} reports the results obtained with 5
+labelled pairs per class.
+
+\input{tables/init_table}
+
+% Draft 2026-12-08 from Table init; KDMvC EuroSAT-MS-SAR complete 2026-12-09 (split 1 rerun on the workstation).
+We can observe that all the competing approaches benefit substantially from our pretrained encoders, with average
+gains of 8.4, 10.8 and 8.1 points for \textit{Semi-ViT}, \textit{TCGM} and \textit{KDMvC}, respectively, and gains
+of more than 17 points on \textit{SUN RGB-D} for \textit{TCGM} and \textit{KDMvC}; the only exception is
+\textit{KDMvC} on \textit{EuroSAT-MS-SAR}, which slightly decreases (-1.6 points). This result underlines that the representations
+learnt by our cross-modal pretraining are useful beyond our framework, and that they can directly improve existing
+semi-supervised approaches when only few labelled samples are available. Nonetheless, even when all the methods
+start from the same encoders, \method{} still achieves the best average F1-Score (59.8 vs.\ 58.3 achieved by the
+best competitor, \textit{TCGM}). More in detail, our framework clearly outperforms all the competitors on
+\textit{SUN RGB-D} (49.5 vs.\ 45.3) and remains the best on \textit{TRISTAR} (41.4 vs.\ 40.3), while on
+\textit{EuroSAT-MS-SAR}, where all the pretrained approaches achieve high scores, \textit{TCGM} with our encoders
+reaches comparable results (89.2 vs.\ 88.5). Interestingly, the competitors that rely on pseudo-labels do not always
+take advantage of the better initialization: \textit{Semi-ViT} obtains the smallest gain on \textit{SUN RGB-D}
+and \textit{TRISTAR}, and on \textit{SUN RGB-D} its semi-supervised stage even degrades its supervised starting point
+on four of the five splits, with the pseudo-labels concentrating on a few classes. Summing up, this analysis indicates that
+the advantage of \method{} stems from both its stages: the cross-modal pretraining, which benefits every competing
+approach, and the supervised contrastive fine-tuning, which brings a further gain on average and is especially
+effective on the most challenging benchmark.
+
+\subsection{Benefit of Multi-Modality}
+\label{sec:multimodal}
+% plan (E7), AGREED 2026-11-30 (replaces the missing-modality analysis, dropped by the author: a per-modality
+% prediction of our model is confounded by the cross-modal pretraining / joint fine-tuning). Mono-modal counterpart of
+% our framework, 5 labels per class, 2 modalities x 3 datasets x 5 splits = 30 runs:
+%   pretraining  = SimCLR on the modality alone = the encoder of PRETRAIN_V2_NOCROSS (L1 + L2, no shared parameter
+%                  nor loss term between the two encoders, same recipe and budget as ours) -> no new pretraining;
+%   fine-tuning  = new script (mono-modal v8): SupCon on the labelled images (2 views) + lambda * L_m (SimCLR) on the
+%                  unlabelled images, nearest class mean; same optimizer / lr / epochs / EMA / batch sizes as v8.
+%   head         = phi_mono MLP 384-384-128 on c_m, loss SupCon(z) + 0.1 L_m, NO psi term (agreed 2026-11-30);
+%   output       = <DS>/V8_MONO_<MOD>/5_<run>.pth
+With the aim to assess whether \method{} actually benefits from the joint exploitation of the two modalities, we
+compare it with its mono-modal counterpart, in which both stages are run on a single modality: the encoder is
+pretrained with the within-modality contrastive loss only (i.e., SimCLR with the same recipe and budget as our
+pretraining) and then fine-tuned with the supervised contrastive loss on the labelled images and the self-supervised
+loss on the unlabelled ones, the prediction being performed with the nearest class mean rule. Since the mono-modal
+models never access the other modality, this comparison isolates the contribution of the multi-modal information,
+without the confounding effect of the cross-modal pretraining. Table~\ref{tab:multimodal} reports the results
+obtained with 5 labelled samples per class.
+
+\input{tables/multimodal_table}
+
+% Draft 2026-12-04 from the final multi-modality table (2 modalities x 3 datasets x 5 splits available).
+We can observe that \method{} outperforms its mono-modal counterparts on all the benchmarks (49.5, 88.5 and 41.4
+vs.\ 37.8, 71.1 and 35.9 achieved by the best single modality on \textit{SUN RGB-D}, \textit{EuroSAT-MS-SAR} and
+\textit{TRISTAR}, respectively), and this holds for all the splits. The largest gain is obtained on
+\textit{EuroSAT-MS-SAR}, where the two modalities are collected via different acquisition modes (optical and radar)
+and are, therefore, highly complementary. Conversely, on \textit{TRISTAR}, where Depth and Thermal are, taken
+alone, weakly discriminative, the gain is smaller but still substantial, showing that our framework is able to
+extract complementary information even from modalities with limited individual discriminative power.
+Interestingly, on \textit{SUN RGB-D} and \textit{TRISTAR}, both mono-modal counterparts already outperform all the
+multi-modal competing approaches in the same setting (Table~\ref{tab:main}). This highlights the effectiveness of
+the combination of self-supervised pretraining and supervised contrastive fine-tuning when only few labelled
+samples are available, the joint exploitation of the two modalities bringing a further notable improvement.

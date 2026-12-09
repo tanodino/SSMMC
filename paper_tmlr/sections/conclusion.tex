@@ -1,0 +1,23 @@
+\section{Conclusion}
+\label{sec:conclusion}
+% Draft 2026-12-04 (STYLE.md Sec. 7: recap -> mechanism -> verdict -> limitations and future work).
+In this study we have introduced a new framework for semi-supervised multi-modal classification, namely
+\method{}. Our aim is to learn a multi-modal classifier when only a few labelled multi-modal samples are available
+together with a large amount of unlabelled ones. To this end, our framework combines a cross-modal self-supervised
+pretraining, which learns one encoder per modality via within-modality and cross-modal contrastive objectives,
+with a semi-supervised fine-tuning stage that exploits the labelled pairs via supervised contrastive losses, the
+prediction being performed via class prototypes in the learnt joint embedding space. Experimental evaluation, on
+three multi-modal benchmarks covering indoor scene recognition, remote sensing and human action recognition, has
+demonstrated the quality of \method{} compared to both baseline and state-of-the-art competing approaches, with the
+largest gains when labelled samples are scarce. In addition to performance improvements, our framework offers
+several inherent advantages: i) it does not learn any parametric classifier on top of the encoders, the prediction
+relying on class prototypes that require no additional parameter; ii) it does not rely on pseudo-labels, thus avoiding the confirmation bias that affects several
+semi-supervised competitors in the low-label regime; and iii) it does not require any model pretrained on external
+data, which makes it applicable to non-standard modalities such as radar or thermal imagery.
+
+Several possible future avenues can be drawn. Our current framework has only been assessed on scenarios involving
+two modalities, both available for all the samples. In the short term, we aim to extend \method{} to cope with
+missing modalities, a frequent situation in real-world multi-sensor applications, at training as well as at
+inference time. In the medium term, we plan to extend our framework to manage more than two modalities at once,
+which requires rethinking how the cross-modal alignment is defined when several modalities are involved, and to
+assess its behaviour on larger and more heterogeneous multi-modal collections.

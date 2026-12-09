@@ -1,0 +1,53 @@
+\section{Introduction}
+\label{sec:introduction}
+% Draft 2 (2026-12-04), main message given by the author: semi-supervised multi-modal classification; the connection
+% between self-supervised and semi-supervised learning has been investigated in the mono-modal scenario (e.g.,
+% Semi-ViT) but remains largely underexplored for multi-modal data, where the cross-modal interaction is still
+% unexploited. Style: paper/STYLE.md (Sec. 11: TNNLS19 / DS19 openings and gap, CroDiNo-KD contributions).
+Labelling data is a time-consuming and costly task, and this issue is even more pronounced when each sample is
+described by several modalities. The modern landscape is characterized by a large diversity of sensors that observe
+the same scene or entity, as it is the case for color and depth cameras in robotics, or for optical and radar
+satellites in remote sensing, so that multi-modal data are nowadays available in large amounts. Nevertheless,
+annotating such data generally requires domain experts, and only a few labelled multi-modal samples per class can be
+collected in many real-world applications. In this context, semi-supervised multi-modal classification, which
+jointly exploits a small set of labelled multi-modal samples and a large amount of unlabelled ones, represents a
+relevant yet challenging setting.
+
+In the mono-modal scenario, semi-supervised learning (SSL) methods were conceived to reduce as much as possible the
+amount of labelled information required to train a classification model, by taking advantage of the unlabelled
+data~\citep{sohn2020fixmatch,zhang2021flexmatch}. More recently, several research works have investigated the
+connection between self-supervised and semi-supervised learning, showing that representations learnt without labels
+provide a strong starting point for learning with few labels~\citep{zhai2019s4l,chen2020simclrv2}. For instance,
+Semi-ViT~\citep{cai2022semivit} firstly pretrains a Vision Transformer as a Masked Autoencoder~\citep{he2022mae} and
+then fine-tunes it in a semi-supervised fashion. Nevertheless, this connection remains largely underexplored for
+multi-modal data. The few semi-supervised approaches tailored to multi-modal data~\citep{sun2020tcgm,wang2024kdmvc,
+chen2025msc} combine per-modality classifiers or predictions, and their encoders are either randomly initialized or
+pretrained on each modality separately. Consequently, the cross-modal interaction, i.e., the fact that the different
+modalities describe the same sample and can therefore supervise each other, remains unexploited when learning the
+representations from the unlabelled data. Additionally, vision foundation models pretrained on large external
+collections, which offer strong priors in low-data regimes~\citep{simeoni2025dinov3,gan2024finessl}, are mostly
+available for RGB images and cannot be directly exploited for non-standard modalities such as radar, depth or thermal
+imagery.
+
+With the aim to bridge self-supervised and semi-supervised learning in the multi-modal scenario, in this research
+work we introduce \method{} (Prototype-based Semi-supervised Cross-modal Contrastive learning), a new two-stage
+framework that explicitly exploits the cross-modal interaction in both stages. Firstly, \method{} pretrains one
+encoder per modality on the unlabelled pairs via within-modality and cross-modal contrastive objectives, so that each
+modality acts as a source of supervision for the other, without any external data. Secondly, the labelled pairs are
+exploited via supervised contrastive losses on a joint embedding and on modality-specific embeddings, while the
+self-supervised objectives, including the cross-modal one, are still optimized on the unlabelled pairs. Finally,
+rather than learning a classifier, \method{} performs the prediction by assigning each sample to the closest class
+prototype in the joint embedding space.
+
+In summary, our contributions are threefold: (i) we introduce a new semi-supervised multi-modal framework that
+bridges self-supervised and semi-supervised learning by exploiting the cross-modal interaction both during the
+pretraining and during the fine-tuning; (ii) we show that the cross-modal alignment is a key component of the
+framework, and that the representations it learns also benefit existing semi-supervised approaches, while \method{}
+keeps the best average performance when all the methods start from the same encoders;
+(iii) we provide an extensive comparison with baseline and state-of-the-art semi-supervised approaches on three
+multi-modal benchmarks and three label budgets. The findings clearly demonstrate the quality of \method{},
+especially when labelled samples are scarce.
+
+The rest of the manuscript is organized as follows: related works are reviewed in Section~\ref{sec:related_work};
+Section~\ref{sec:method} introduces the proposed framework; the experimental assessment and the related results are
+reported and discussed in Section~\ref{sec:experiments}, while Section~\ref{sec:conclusion} draws the conclusions.

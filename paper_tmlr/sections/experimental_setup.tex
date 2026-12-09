@@ -1,0 +1,139 @@
+\section{Experimental Evaluation}
+\label{sec:experiments}
+% Draft 2 (2026-11-30): v8 version of the method. \todo{} marks facts to check or choices still open.
+%
+% ===================== GLOBAL PLAN OF THE EXPERIMENTAL EVALUATION (status updated 2026-12-05) =====================
+% STATUS 2026-12-05: E1 ours complete except TRISTAR 25/50 (rerun after the Jean Zay TRISTAR pretraining mix-up);
+% competitors: 4 split results missing (EuroSAT 25/50). E3 complete except TRISTAR lambda=0 / beta=0 (rerun). E4, E7
+% done. E9: SUN RGB-D done (local), EuroSAT / TRISTAR running on Jean Zay. The lines below keep the original plan.
+% Results of our method are inserted in the tables ONLY when all 5 splits are available (paper/make_tables_v8.py).
+% E1  Main comparison (Sec. results, Tab. main): 3 datasets x {5, 25, 50} labels/class x 5 splits, 11 competitors.
+%       ours (v8): SUN 5 done (5/5); EuroSAT 5 4/5 (split 4 running); TRISTAR 5 running (2/5); EuroSAT 25 running;
+%       TO LAUNCH: SUN 25/50, EuroSAT 50, TRISTAR 25/50 (25 runs).
+%       competitors: missing Jean Zay cells (SF/FC MAE, Semi-ViT, Semi-SST on EuroSAT 25/50; SF MAE TRISTAR 25;
+%       Semi-SST TRISTAR 5/25).
+% E2  Statistical significance (Tab. main): one-sided Wilcoxon on the 45 paired split-level results + Holm. Automatic
+%       once E1 is complete.
+% E3  Ablation study (Sec. ablation, Tab. ablation), 5 labels/class, 3 datasets x 5 splits: 4 variants AGREED
+%       2026-11-30 (no pretraining [lr 1e-4 for all modules, as A1], no L3 in both stages, lambda = 0, beta = 0);
+%       60 runs, not launched yet.
+% E4  Quality of the pretrained representations (Sec. knn, Tab. knn): k-NN of the frozen encoders, MAE / SimCLR /
+%       ours. DONE (independent of the fine-tuning version).
+% E5  Inference strategy: DROPPED by the author (2026-12-01). On the fine-tuned z, NCM vs k-NN (k=5) vs linear probe
+%       (C = 1) gave the same predictions on 99.4-100 % of the test samples (SUN 5, EuroSAT 5, TRISTAR 5 splits 0-1):
+%       SupCon collapses the labelled z onto their class prototypes (cos 0.998-0.9999), so the three rules coincide.
+%       Script and results kept: inference_analysis_v8.py, results/inference_analysis_v8/.
+% E6  Contribution of each modality: DROPPED by the author (2026-11-30): the paper focuses on semi-supervised
+%       multi-modal learning, not on modality laziness / complementarity.
+% E7  Benefit of multi-modality (Sec. multimodal, Tab. multimodal), AGREED 2026-11-30, replaces the missing-modality
+%       analysis (dropped): mono-modal counterpart of our framework (SimCLR encoder of PRETRAIN_V2_NOCROSS + mono-modal
+%       SupCon fine-tuning + NCM), 5 labels, 2 modalities x 3 datasets x 5 splits = 30 runs; script to write.
+% E8  (optional) Sensitivity to beta / tau / lambda. TO BE AGREED (cost: 3 datasets x values x 5 splits).
+% E9  Competing approaches with the same initialization (Sec. init, Tab. init), AGREED 2026-12-04: Semi-ViT, TCGM (MAE
+%       init), KDMvC restarted from OUR pretrained encoders (only the init changes), 5 labels, 3 datasets x 5 splits;
+%       running (SUN RGB-D local, EuroSAT / TRISTAR Jean Zay).
+% ==========================================================================================================
+
+To evaluate our framework, \method{}, we designed an experimental evaluation considering three different
+multi-modal benchmarks and a large set of competing approaches coming from both the semi-supervised and the
+multi-modal semi-supervised learning fields. Additionally, an ablation study of \method{} is proposed to analyze
+the interplay between its different components, and a set of analyses investigates i) the quality of the
+representations learnt by the cross-modal pretraining, ii) the behaviour of the competing approaches when they start
+from the same pretrained encoders as our framework and iii) the benefit of exploiting two modalities instead of
+one.
+
+\subsection{Datasets}
+\label{sec:datasets}
+As datasets we consider: i) \textit{SUN RGB-D}, the version proposed by \citet{ferreri2021sunrgbd} for multi-modal
+RGB-D scene classification. We consider RGB and Depth images from the Kinect v2 domain, for a total of 2\,105 pairs
+of RGB/Depth images of size $128\times128$, with 3 and 1 channels respectively, covering 10 classes;
+ii) \textit{EuroSAT-MS-SAR}, proposed by \citet{wang2023fgmae} for multi-modal Multi-Spectral (MS) and Synthetic
+Aperture Radar (SAR) remote sensing scene classification. We consider 27\,000 pairs of MS and SAR images of size
+$64\times64$, with 13 and 2 channels respectively, for a land cover classification task spanning 10 classes;
+iii) \textit{TRISTAR}, proposed by \citet{stippel2023tristar} for multi-modal (RGB, Thermal and Depth) action
+recognition. According to the results reported by \citet{stippel2023tristar}, here we only consider the two most
+informative modalities (Thermal and Depth). The dataset contains 14\,201 pairs of Depth and Thermal images of size
+$128\times128$, with 1 channel each, representing an action recognition task spanning 6 classes.
+For all the benchmarks, each channel is standardized with the mean and standard deviation computed on the training
+set.
+
+\subsection{Evaluation Protocol}
+\label{sec:protocol}
+Each dataset is split once into a training set (70\% of the pairs) and a test set (30\% of the pairs). From the
+training set, we randomly sample 5, 25 and 50 labelled pairs per class, while the remaining training pairs are
+used as unlabelled data (their labels are never accessed). The sampling of the labelled pairs is repeated five
+times, leading to five different splits per label budget, and all the methods are trained on exactly the same
+splits. We underline that no validation set is extracted: all the methods are run with fixed hyper-parameters
+(Section~\ref{sec:settings}) and the model obtained at the end of the training is evaluated on the test set, without
+any model selection on the test data. As evaluation metric we consider the weighted F1-Score, subsequently referred
+simply as F1-Score, and we report average and standard deviation over the five splits.
+
+\subsection{Competing Methods}
+\label{sec:competitors}
+We compare \method{} with two groups of approaches. The first group includes supervised baselines trained on the
+labelled pairs only, with the same two-branch ViT backbone adopted by our framework: \textit{SF}, where each
+modality has its own classifier and the two predictions are combined via score fusion, and \textit{FC}, where the
+embeddings of the two modalities are concatenated before a common classifier. Both baselines are trained from
+scratch and, as a stronger reference, starting from encoders pretrained on each modality with a Masked
+Autoencoder (MAE)~\citep{he2022mae} on the same (unlabelled) training images.
+
+The second group includes semi-supervised approaches. Following the general principle of evaluating each
+competitor in the setting proposed in its original paper, we consider:
+\begin{itemize}
+  \item \textit{FixMatch}~\citep{sohn2020fixmatch}, the reference pseudo-labelling strategy, with one
+  WRN-28-2~\citep{zagoruyko2016wrn} per modality trained from scratch and score fusion;
+  \item \textit{Semi-ViT}~\citep{cai2022semivit}, which follows a three-stage pipeline (MAE pretraining, supervised
+  fine-tuning, semi-supervised fine-tuning); we report its FC variant, the best performing one in our experiments;
+  \item \textit{Semi-SST}~\citep{zhao2025sst}, a self-training strategy with self-adaptive thresholding, starting
+  from the MAE-initialized supervised FC model;
+  \item \textit{TCGM}~\citep{sun2020tcgm}, an information-theoretic framework for semi-supervised multi-modality
+  learning, trained from scratch as in the original paper; additionally, we report the variant initialized with
+  the same MAE encoders as the other pretrained competitors, referred to as \textit{TCGM (MAE init)};
+  \item \textit{KDMvC}~\citep{wang2024kdmvc}, a knowledge distillation-driven semi-supervised multi-view
+  classification approach, initialized with the MAE encoders, since the original method operates on pretrained
+  features;
+  \item \textit{MSC}~\citep{chen2025msc}, a semi-supervised multi-modal classification approach that learns from
+  modal and strategic complementarities, initialized with the MAE encoders.
+\end{itemize}
+% Implementation provenance (author's request 2026-12-05; to be compacted by the author). Facts from the competitor
+% scripts: tcgm.py reuses the loss of the official TCGM code (20news only); msc.py and kdmvc_training*.py are
+% re-implementations from the papers (no public code, author); semivit_main.py / semisst_main.py are written for our
+% two-branch models following the papers; fixmatch_wrn_main.py follows the original recipe.
+Concerning the implementations, since no public code is available for \textit{KDMvC} and \textit{MSC}, we
+re-implemented both approaches following the details reported in the original papers. For \textit{TCGM}, the
+official implementation is only available for text data (20 Newsgroups); we reused its total correlation loss and
+adapted the rest of the pipeline (encoders, data loading and aggregator) to our image modalities. For
+\textit{Semi-ViT} and \textit{Semi-SST}, whose original implementations are designed for a single (RGB) modality, we
+implemented their training procedures for our two-branch architecture following the original papers, i.e., the EMA
+teacher with probabilistic pseudo mixup for \textit{Semi-ViT} and the self-training cycles with self-adaptive
+thresholds for \textit{Semi-SST}. Finally, \textit{FixMatch} follows the original algorithm and recipe (WRN-28-2
+backbone, weak and strong augmentations, confidence threshold), applied to each modality with score fusion.
+\todo{author: check and compact; confirm for FixMatch / Semi-ViT / Semi-SST whether parts of the official code were
+reused}
+
+To set up a fair comparison, all the competitors except FixMatch adopt the same backbone architecture as our
+framework (Section~\ref{sec:settings}), and the MAE pretraining is performed with the same budget (1\,000 epochs) as
+our cross-modal pretraining. \todo{one sentence on the competitor-specific hyper-parameters (from the original
+papers) and pointer to the supplementary material}
+
+\subsection{Experimental Settings}
+\label{sec:settings}
+Each modality is processed by a ViT-S encoder (embedding size 384, 12 layers, 6 heads) with patches of size
+$8\times8$. The cross-modal pretraining is run for 1\,000 epochs with the AdamW optimizer, a peak learning rate of
+$1.5\times10^{-4}\times B/256$, where $B$ is the batch size (491, 1\,890 and 497 for SUN RGB-D, EuroSAT-MS-SAR
+and TRISTAR, respectively), a linear warm-up over the first 10\% of the training followed by a cosine decay, and a
+weight decay of 0.1. The temperatures of the within-modality and cross-modal contrastive losses are set to 0.2 and
+0.1, respectively. The fine-tuning stage lasts 400 epochs, with batches of 16 labelled pairs (each one in two augmented views, with the
+same augmentations as the pretraining) and 96 unlabelled pairs, and the AdamW optimizer with a learning rate of
+$5\times10^{-6}$ for the pretrained modules (encoders, projection and cross-modal heads) and of $5\times10^{-5}$ for
+the newly introduced ones ($\phi$, $\psi_1$, $\psi_2$), and a weight decay of $10^{-4}$. The fusion network $\phi$
+is a two-layer MLP ($768 \rightarrow 384 \rightarrow 128$, ReLU), the heads $\psi_m$ are linear
+($384 \rightarrow 128$), the temperature of the supervised contrastive losses is $\tau = 0.1$, and the weights of
+the modality-specific and of the self-supervised terms are $\beta = 0.5$ and $\lambda = 0.1$, respectively. An
+exponential moving average (momentum 0.95, updated at each epoch from the 30th one) of the model weights is used at
+the end of the training, and the class prototypes are computed with these weights. Gradients are clipped to a
+norm of 1.
+
+Experiments are carried out on a workstation equipped with NVIDIA RTX 3090 GPUs and on the \todo{Jean Zay
+supercomputer (NVIDIA V100 32\,GB GPUs; add the allocation in the acknowledgment)}. All the methods require only
+one GPU for training. \todo{code availability sentence (anonymized repository for the review)}
