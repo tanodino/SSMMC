@@ -19,7 +19,8 @@ computed afterwards from these files.
 
 Supported folders: SF, FC, <PREFIX>_SF, <PREFIX>_FC (all SF/FC baselines, incl. SEMIVIT_SF/FC, SEMISST_FC),
 SF_MAE, FC_MAE, FIXMATCH_WRN_SF, KDMvC_V2/V3, MSC_V2..V5, TCGM, TCGM_V2, <FOLDER>_OURSINIT (competitors
-from our pretrained encoders: TCGM, KDMvC, FC, SEMIVIT_FC), OURS_V7, OURS_V8_SUPCON, V8_ABL_* (scores = cosine to
+from our pretrained encoders: TCGM, KDMvC, FC, SEMIVIT_FC), <FOLDER>_SIMCLRINIT (same competitors from the SimCLR
+encoders, 2026-12-09), OURS_V7, OURS_V8_SUPCON, V8_ABL_* (scores = cosine to
 the stored class prototypes), V8_MONO_<MOD> (mono-modal, same).
 
     python export_predictions.py --out results/preds_jeanzay \
@@ -83,10 +84,10 @@ def build_model(folder, config, n_classes, mods=None):
         layers = [11] if folder == "ABL_LAST_LAYER" else get_quarterly_layer_indices(12)
         model = PretrainModelV7(config, num_classes=n_classes, layer_indices=layers, gating="sigmoid")
         return model, lambda m, a, b: m.classify_alf(a, b, use_checkpointing=False)[0]
-    if folder in ("TCGM", "TCGM_V2", "TCGM_OURSINIT"):     # TCGM_V2 = MAE start, _OURSINIT = our encoders, same model
+    if folder in ("TCGM", "TCGM_V2", "TCGM_OURSINIT", "TCGM_SIMCLRINIT"):  # TCGM_V2 = MAE start, _OURSINIT = our encoders, _SIMCLRINIT = SimCLR encoders (2026-12-09), same model
         from tcgm import TCGMModel
         return TCGMModel(config), lambda m, a, b: m.predict(a, b)
-    if folder in ("KDMvC_V2", "KDMvC_V3", "KDMvC_OURSINIT"):  # KDMvC_V3 = MAE start, _OURSINIT = ours, same model
+    if folder in ("KDMvC_V2", "KDMvC_V3", "KDMvC_OURSINIT", "KDMvC_SIMCLRINIT"):  # KDMvC_V3 = MAE start, _OURSINIT = ours, _SIMCLRINIT = SimCLR, same model
         from model import ViTEncoder, KDMvCModel
         vit = lambda s, p, c: ViTEncoder(img_size=s, patch_size=p, in_chans=c)
         model = KDMvCModel(vit_encoder_m1=vit(config.img_size_m1, config.patch_size_m1, config.in_chans_m1),
@@ -107,7 +108,7 @@ def build_model(folder, config, n_classes, mods=None):
     fusion = folder.split("_")[-1]
     if folder in ("SF_MAE", "FC_MAE", "SF_IN", "FC_IN"):    # supervised SF/FC from MAE (or ImageNet) encoders
         fusion = folder.split("_")[0]
-    if folder.endswith("_OURSINIT"):                        # FC_OURSINIT / SEMIVIT_FC_OURSINIT: our encoders, same model
+    if folder.endswith("_OURSINIT") or folder.endswith("_SIMCLRINIT"):  # FC_ / SEMIVIT_FC_ + OURSINIT (ours) or SIMCLRINIT (SimCLR, 2026-12-09): same model
         fusion = folder.split("_")[-2]
     if fusion in ("SF", "FC"):
         from model import ScoreFusion, FusionConcat
