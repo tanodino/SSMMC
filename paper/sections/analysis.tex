@@ -45,10 +45,11 @@ labelled pairs per class.
 
 \input{tables/init_table}
 
-% Draft 2026-12-08 from Table init (KDMvC on EuroSAT-MS-SAR: split 1 being rerun on the workstation).
+% Draft 2026-12-08 from Table init; KDMvC EuroSAT-MS-SAR complete 2026-12-09 (split 1 rerun on the workstation).
 We can observe that all the competing approaches benefit substantially from our pretrained encoders, with average
-gains of 8.4 and 10.8 points for \textit{Semi-ViT} and \textit{TCGM}, respectively, and gains of more than 17
-points on \textit{SUN RGB-D} for \textit{TCGM} and \textit{KDMvC}. This result underlines that the representations
+gains of 8.4, 10.8 and 8.1 points for \textit{Semi-ViT}, \textit{TCGM} and \textit{KDMvC}, respectively, and gains
+of more than 17 points on \textit{SUN RGB-D} for \textit{TCGM} and \textit{KDMvC}; the only exception is
+\textit{KDMvC} on \textit{EuroSAT-MS-SAR}, which slightly decreases (-1.6 points). This result underlines that the representations
 learnt by our cross-modal pretraining are useful beyond our framework, and that they can directly improve existing
 semi-supervised approaches when only few labelled samples are available. Nonetheless, even when all the methods
 start from the same encoders, \method{} still achieves the best average F1-Score (59.8 vs.\ 58.3 achieved by the
@@ -62,7 +63,6 @@ on four of the five splits, with the pseudo-labels concentrating on a few classe
 the advantage of \method{} stems from both its stages: the cross-modal pretraining, which benefits every competing
 approach, and the supervised contrastive fine-tuning, which brings a further gain on average and is especially
 effective on the most challenging benchmark.
-\todo{update the KDMvC numbers once its EuroSAT-MS-SAR column is complete (split 1 rerun on the workstation)}
 
 \subsection{Benefit of Multi-Modality}
 \label{sec:multimodal}

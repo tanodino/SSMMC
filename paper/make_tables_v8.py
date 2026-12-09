@@ -82,7 +82,9 @@ def load_results():
                    key=os.path.getmtime)
     sources = jz[-1:] + jz_v8[-1:] + [os.path.join(ROOT, "results", d, "per_split.csv")
                          for d in ("preds_local_ours", "preds_local_a1", "preds_local_abl", "preds_local_v8",
-                                   "preds_local_v8_mono", "preds_local_oursinit")]
+                                   "preds_local_v8_mono", "preds_local_oursinit", "preds_local_competitors")]
+    # preds_local_competitors: competitor checkpoints finished on Jean Zay and exported on the workstation before the next
+    # Jean Zay export (2026-12-09: SF_MAE EuroSAT 50 split 0, FC_MAE EuroSAT 25 split 3, low-memory reruns)
     res = defaultdict(dict)                       # (dataset, folder, perc) -> {run: f1 x 100}
     used = []
     for path in sources:
