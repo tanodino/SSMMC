@@ -1,0 +1,36 @@
+\section{Limitations}
+\label{sec:limitations}
+% Draft 2026-12-09 (TMLR version), to be edited by the author. Numbers checked against the generated tables; the
+% beta = 0 sentence must be re-checked once the TRISTAR runs are complete.
+While the experimental evaluation demonstrates the effectiveness of \method{} in the considered scenarios, several
+limitations have to be underlined.
+
+\textbf{Scope of the multi-modal setting.} Our framework is designed for two co-registered modalities that are both
+available for all the samples, at training as well as at inference time. Settings involving more than two
+modalities, or samples for which one modality is missing, are not addressed in this work and would require
+rethinking how the cross-modal objective is defined.
+
+\textbf{Benchmarks and scale.} The evaluation covers three benchmarks with three different pairs of modalities, but
+of moderate size (from about 2\,000 to 27\,000 pairs, with images of $64\times64$ or $128\times128$ pixels) and a
+single backbone of limited capacity (ViT-S). The behaviour of \method{} on larger collections, with larger encoders
+or on dense prediction tasks (e.g., semantic segmentation) remains to be assessed. Additionally, the framework
+requires a dedicated pretraining stage (1\,000 epochs) for each benchmark, which increases the computational cost
+with respect to approaches that start from randomly initialized encoders.
+
+\textbf{Contribution of the different components.} Our analyses indicate that a large part of the gain comes from
+the cross-modal pretraining: when the competing approaches start from the same encoders as our framework
+(Section~\ref{sec:init}), they substantially improve their results and \textit{TCGM} even slightly outperforms our framework on
+\textit{EuroSAT-MS-SAR}, although \method{} keeps the best average performance. Similarly, the components of the fine-tuning
+stage do not provide a consistent gain on all the benchmarks: the self-supervised loss on the unlabelled pairs
+improves the results on \textit{SUN RGB-D} and \textit{EuroSAT-MS-SAR} but decreases them on \textit{TRISTAR}
+(Section~\ref{sec:ablation}), and the modality-specific supervised contrastive loss has a limited effect on
+\textit{SUN RGB-D}. \todo{re-check the beta = 0 statement once its TRISTAR splits are complete}
+
+\textbf{Experimental protocol.} Since no validation set is available in the considered low-label setting, all the
+hyperparameters of our framework are fixed and shared across the benchmarks, and the model obtained at the end of
+the training is evaluated without any model selection. The same holds for the competing approaches, which are run
+with the hyperparameters of their original papers and without any further tuning. Moreover, no public
+implementation is available for \textit{KDMvC} and \textit{MSC}, which we re-implemented following the original
+papers, and the approaches designed for a single modality (\textit{Semi-ViT}, \textit{Semi-SST}) were adapted to our
+two-branch architecture. Although we carefully followed the original descriptions, these choices may not reflect the
+best achievable performance of each competitor.
