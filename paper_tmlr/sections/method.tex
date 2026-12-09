@@ -32,14 +32,13 @@ embedding space (Figure~\ref{fig:framework}(c)).
 
 \subsection{Notation and Definitions}
 \label{sec:notation}
-We consider two co-registered modalities $M_1$ and $M_2$. Let $\mathcal{L} := \{(x_1^{(i)}, x_2^{(i)},
+We consider two modalities $M_1$ and $M_2$ observed on the same samples. Let $\mathcal{D}_l := \{(x_1^{(i)}, x_2^{(i)},
 y^{(i)})\}_{i=1}^{N_l}$ be the set of labelled pairs, where $x_m^{(i)}$ is the image of the $i$-th sample in modality
-$M_m$ and $y^{(i)} \in \{1, \ldots, K\}$ its class, and $\mathcal{U} := \{(x_1^{(j)}, x_2^{(j)})\}_{j=1}^{N_u}$ the
+$M_m$ and $y^{(i)} \in \{1, \ldots, K\}$ its class, and $\mathcal{D}_u := \{(x_1^{(j)}, x_2^{(j)})\}_{j=1}^{N_u}$ the
 set of unlabelled pairs, with $N_l \ll N_u$. Each modality is processed by its own Vision Transformer
 (ViT)~\citep{dosovitskiy2021vit} encoder $E_m$, and we denote by $c_m = E_m(x_m) \in \mathbb{R}^{d}$ the final CLS
-token of the encoder. The goal is to learn, from $\mathcal{L} \cup \mathcal{U}$, a classifier that predicts the
-class of a new pair $(x_1, x_2)$. \todo{the same notation $\mathcal{L}$ is used for the labelled set and the losses
-(STYLE.md convention): rename the labelled set (e.g., $\mathcal{D}_l$) if reviewers may be confused}
+token of the encoder. The goal is to learn, from $\mathcal{D}_l \cup \mathcal{D}_u$, a classifier that predicts the
+class of a new pair $(x_1, x_2)$.
 
 \subsection{Cross-Modal Self-Supervised Pretraining}
 \label{sec:pretraining}
@@ -66,7 +65,7 @@ modality-specific information.
 
 \subsection{Semi-Supervised Fine-Tuning}
 \label{sec:finetuning}
-In the second stage, the pretrained encoders are fine-tuned exploiting both $\mathcal{L}$ and $\mathcal{U}$. Two
+In the second stage, the pretrained encoders are fine-tuned exploiting both $\mathcal{D}_l$ and $\mathcal{D}_u$. Two
 new modules are introduced on top of the final CLS tokens: a fusion network $\phi$ (a two-layer MLP) that maps the
 concatenation of the two CLS tokens to a joint embedding $z = \phi([c_1 \Vert c_2])$, and two linear heads $\psi_1$
 and $\psi_2$ that map each CLS token to a modality-specific embedding $p_m = \psi_m(c_m)$.
@@ -97,7 +96,41 @@ optimized on the unlabelled pairs. The overall fine-tuning loss is defined as:
 \end{equation}
 where the supervised terms are computed on the labelled pairs and the self-supervised ones on the unlabelled pairs,
 and $\beta$ and $\lambda$ weight the modality-specific and the self-supervised terms, respectively.
-\todo{Algorithm box with the training procedure (STYLE.md), referenced by line numbers}
+The whole training procedure is summarized in Algorithm~\ref{alg:prosecco}: the cross-modal pretraining (lines 1--7), the semi-supervised fine-tuning (lines 8--19) and the computation of the class prototypes (lines 20--23).
+
+\begin{algorithm}[t]
+\caption{Training procedure of \method{}.}
+\label{alg:prosecco}
+\begin{algorithmic}[1]
+\Require labelled pairs $\mathcal{D}_l$, unlabelled pairs $\mathcal{D}_u$, encoders $E_1$, $E_2$
+\Statex \textit{Stage 1: cross-modal self-supervised pretraining (Section~\ref{sec:pretraining})}
+\For{each of the 1\,000 epochs}
+  \For{each batch of pairs $(x_1, x_2)$ from $\mathcal{D}_l \cup \mathcal{D}_u$ (labels not used)}
+    \State generate two augmented views of $x_1$ and of $x_2$
+    \State $\mathcal{L}_{pre} \gets \mathcal{L}_1 + \mathcal{L}_2 + \mathcal{L}_3$
+    \State update $E_m$, $g_m$ and $h_m$ ($m \in \{1, 2\}$) with AdamW
+  \EndFor
+\EndFor
+\Statex \textit{Stage 2: semi-supervised fine-tuning (Section~\ref{sec:finetuning})}
+\State initialize $\phi$, $\psi_1$ and $\psi_2$
+\For{each epoch $e = 1, \ldots, 400$}
+  \For{each batch of 96 unlabelled pairs from $\mathcal{D}_u$}
+    \State sample 16 labelled pairs from $\mathcal{D}_l$, each one in two augmented views
+    \State $\mathcal{L}_{ft} \gets \mathcal{L}_{SC}^{(z)} + \beta\,(\mathcal{L}_{SC}^{(1)} + \mathcal{L}_{SC}^{(2)}) + \lambda\,(\mathcal{L}_1 + \mathcal{L}_2 + \mathcal{L}_3)$
+    \State update all the parameters with AdamW (gradient norm clipped to 1)
+  \EndFor
+  \If{$e \geq 30$}
+    \State update the exponential moving average of the weights (momentum 0.95)
+  \EndIf
+\EndFor
+\State load the averaged weights
+\Statex \textit{Stage 3: class prototypes (Section~\ref{sec:inference})}
+\For{$k = 1, \ldots, K$}
+  \State $\mu_k \gets$ normalized mean of the normalized $z$ of the (non-augmented) labelled pairs of class $k$
+\EndFor
+\State \Return $E_1$, $E_2$, $\phi$ and $\{\mu_k\}_{k=1}^{K}$
+\end{algorithmic}
+\end{algorithm}
 
 \subsection{Inference}
 \label{sec:inference}

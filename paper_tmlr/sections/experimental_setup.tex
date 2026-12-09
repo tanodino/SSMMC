@@ -106,10 +106,7 @@ adapted the rest of the pipeline (encoders, data loading and aggregator) to our 
 \textit{Semi-ViT} and \textit{Semi-SST}, whose original implementations are designed for a single (RGB) modality, we
 implemented their training procedures for our two-branch architecture following the original papers, i.e., the EMA
 teacher with probabilistic pseudo mixup for \textit{Semi-ViT} and the self-training cycles with self-adaptive
-thresholds for \textit{Semi-SST}. Finally, \textit{FixMatch} follows the original algorithm and recipe (WRN-28-2
-backbone, weak and strong augmentations, confidence threshold), applied to each modality with score fusion.
-\todo{author: check and compact; confirm for FixMatch / Semi-ViT / Semi-SST whether parts of the official code were
-reused}
+thresholds for \textit{Semi-SST}. Finally, \textit{FixMatch} follows the original algorithm (weak and strong augmentations, confidence-based pseudo-labels) with the WRN-28-2 backbone adopted in the original paper, whose architecture follows the reference implementations, applied to each modality with score fusion; in line with the principle of evaluating each competitor in its original setting, we keep this convolutional backbone instead of our ViT encoders.
 
 To set up a fair comparison, all the competitors except FixMatch adopt the same backbone architecture as our
 framework (Section~\ref{sec:settings}), and the MAE pretraining is performed with the same budget (1\,000 epochs) as
