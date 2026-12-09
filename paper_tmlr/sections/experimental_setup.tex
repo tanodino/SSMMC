@@ -113,8 +113,7 @@ reused}
 
 To set up a fair comparison, all the competitors except FixMatch adopt the same backbone architecture as our
 framework (Section~\ref{sec:settings}), and the MAE pretraining is performed with the same budget (1\,000 epochs) as
-our cross-modal pretraining. \todo{one sentence on the competitor-specific hyper-parameters (from the original
-papers) and pointer to the supplementary material}
+our cross-modal pretraining. All the competitors share the same optimization setting: 400 training epochs, batches of 16 labelled pairs, and the AdamW optimizer, with a learning rate of $10^{-4}$ when the encoders are trained from scratch (supervised baselines from scratch, \textit{FixMatch} and \textit{TCGM}), and with a learning rate of $5\times10^{-6}$ for the pretrained encoders and of $10^{-4}$ for the other modules (weight decay $10^{-4}$) when they start from the MAE encoders. All the approaches are thus trained under the same conditions. Conversely, the method-specific hyper-parameters follow the original papers: confidence threshold 0.95, unlabelled loss weight 1 and unlabelled-to-labelled ratio $\mu = 7$ for \textit{FixMatch}; confidence threshold 0.6, unlabelled loss weight 5 and $\mu = 5$ for \textit{Semi-ViT}; four self-training cycles of 100 epochs with self-adaptive thresholds ($C = 0.5$, $S = 0.8$) for \textit{Semi-SST}; total correlation weight 1 for \textit{TCGM}; contrastive temperature 0.4 and confidence threshold 0.95 for \textit{KDMvC}; and thresholds $\tau = \eta = 0.95$ for \textit{MSC}.
 
 \subsection{Experimental Settings}
 \label{sec:settings}
