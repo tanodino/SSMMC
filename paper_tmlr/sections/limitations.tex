@@ -2,22 +2,35 @@
 \label{sec:limitations}
 % Draft 2026-12-09 (TMLR version), to be edited by the author. Revised 2026-12-09 (author): the paragraphs on the
 % contribution of the components and on the experimental protocol removed (too tied to the evaluation); the number of
-% modalities (scaling beyond two) is the main limitation.
+% modalities (scaling beyond two) is the main limitation. Split (author): aligned data vs number of modalities.
+% EuroSAT-MS-SAR pairs: geocoordinate match with a rough year-level time match (FG-MAE paper, Sec. IV-B), hence
+% "over a period during which the scene does not change" rather than "simultaneous" / "short interval".
 While the experimental evaluation demonstrates the effectiveness of \method{} in the considered scenarios, several
 limitations have to be underlined.
 
-\textbf{Number of modalities.} Our framework is especially conceived for the case of two co-registered
-modalities: the cross-modal objective contrasts the embeddings of one modality with those of the other one, through
-dedicated cross-modal projection heads, and the joint embedding is computed from the concatenation of the two
-modality-specific representations. Scaling \method{} to more than two modalities would imply several challenges. Firstly, the number
-of cross-modal terms grows quadratically with the number of modalities if all the pairs are considered, which
-increases the computational and memory cost of both stages and raises the question of how to weight the different
-pairs, whether the cross-modal heads should be shared across pairs or specific to each of them, or whether a single
-anchor modality should be preferred. Secondly, modalities with very
-different informative content may hinder each other during the alignment, and the construction of the joint
-embedding, as well as of the class prototypes, should be revisited accordingly. Finally, our framework assumes that
-all the modalities are available for every sample, both at training and at inference time, while settings with
-missing modalities become increasingly likely as their number grows.
+\textbf{Aligned multi-modal data.} Our framework relies on paired multi-modal samples, i.e., observations of the
+same scene or entity acquired at the same location and at the same time, or over a period during which the scene
+does not change, so that the two modalities share the same semantic content. Since the alignment is performed on
+global image representations, precise pixel-level co-registration is not required, but the correspondence between
+the two modalities must be known for every sample: the cross-modal objective treats the two modalities of the same
+pair as positives, both during the pretraining and the fine-tuning, and the prediction requires both modalities. This
+assumption is satisfied by the considered benchmarks, but it may be restrictive in many real-world scenarios, where
+the modalities are acquired at different times, so that the observed scene may have changed in the meantime, only
+partially overlap in space, or are missing for a subset of the samples. Exploiting such unaligned or partially aligned data would require defining the cross-modal
+correspondences in a different way, e.g., via spatial or temporal neighbourhoods or pseudo-pairs, as well as making
+both stages robust to missing modalities.
+
+\textbf{Number of modalities.} \method{} is especially conceived for the case of two modalities: the cross-modal
+objective contrasts the embeddings of one modality with those of the other one, through dedicated cross-modal
+projection heads, and the joint embedding is computed from the concatenation of the two modality-specific
+representations. As the amount and the diversity of the available multi-modal data keep growing, scaling the
+framework to more than two modalities becomes a natural yet challenging extension. Firstly, the number of
+cross-modal terms grows quadratically with the number of modalities if all the pairs are considered, which increases
+the computational and memory cost of both stages and raises the question of how to weight the different pairs,
+whether the cross-modal heads should be shared across pairs or specific to each of them, or whether a single anchor
+modality should be preferred. Secondly, modalities with very different informative content may hinder each other
+during the alignment, and the construction of the joint embedding, as well as of the class prototypes, should be
+revisited accordingly.
 
 \textbf{Benchmarks and scale.} The evaluation covers three benchmarks with three different pairs of modalities, but
 of moderate size (from about 2\,000 to 27\,000 pairs, with images of $64\times64$ or $128\times128$ pixels) and a
