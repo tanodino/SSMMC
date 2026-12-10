@@ -14,6 +14,7 @@
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{multirow}
@@ -68,9 +69,10 @@ human action recognition, under different label budgets. \method{} outperforms b
 %    pretraining = key component, benefits other methods; ProSeCCo best on average with the same encoders; mixed effect of
 %    the fine-tuning terms lambda / beta);
 %  * Limitations section: drafted 2026-12-09 (sections/limitations.tex), to be edited by the author;
-%  * appendix (after the references): per-split results of all tables, implementation details of the re-implemented
+%  * appendix (after the references, started 2026-12-09: sections/appendix.tex, tables by paper/make_appendix_v8.py): per-split results of all tables, implementation details of the re-implemented
 %    competitors (KDMvC, MSC, TCGM adaptation, Semi-ViT / Semi-SST two-branch versions), full hyperparameters;
 %  * optional: sensitivity analysis (E8, to be agreed);
 %  * broader impact statement only if needed (no significant risk of harm identified so far).
-% \appendix
+\appendix
+\input{sections/appendix}
 \end{document}
