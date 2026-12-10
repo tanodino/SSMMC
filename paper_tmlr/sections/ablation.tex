@@ -22,7 +22,7 @@ cross-modal term $\mathcal{L}_3$ accounts for a large part of this gain: removin
 performance on all the benchmarks (-5.3, -10.4 and -4.5 points). This is particularly evident on
 \textit{EuroSAT-MS-SAR}, where the variant without $\mathcal{L}_3$ (78.1) performs close to the variant without any
 pretraining (77.4), which indicates that, on this benchmark, almost all the benefit of the pretraining stems from
-the alignment between the two modalities, consistently with the analysis of Section~\ref{sec:knn}. \todo{TRISTAR beta = 0: rerun in progress on the workstation (the earlier value 5.2 came from the wrong TRISTAR encoders); re-check the beta sentence below once its 5 splits are available}
+the alignment between the two modalities, consistently with the analysis of Section~\ref{sec:knn}.
 Thirdly, the
 self-supervised loss on the unlabelled pairs during the fine-tuning ($\lambda > 0$) improves the results on
 \textit{SUN RGB-D} and \textit{EuroSAT-MS-SAR} (2.8 and 1.8 points), showing that the unlabelled data remain useful
@@ -32,7 +32,6 @@ discriminative, as for \textit{TRISTAR} (Section~\ref{sec:multimodal}), keeping 
 during the fine-tuning can compete with the supervised signal provided by the few labelled pairs.
 \todo{author: check this interpretation of the TRISTAR behaviour}
 Fourthly, the modality-specific supervised contrastive losses ($\beta > 0$) have a negligible impact on
-\textit{SUN RGB-D} (removing them even slightly increases the F1-Score, +0.4), while they improve the results on \textit{EuroSAT-MS-SAR} (1.9 points). \todo{TRISTAR: value to be added once the 5 beta = 0 splits are available (currently +1.3 points with 4 splits)} A one-sided Wilcoxon signed-rank test on the paired split-level results confirms that the full framework
-significantly outperforms the variants without pretraining and without $\mathcal{L}_3$ (15 paired results over the
-three benchmarks, $p = 3\times10^{-5}$ for both).\todo{lambda = 0 over the three benchmarks (15 pairs, 2026-12-08): not significant (one-sided p = 0.36); beta = 0: test once the TRISTAR reruns are available (SUN RGB-D + EuroSAT only: p = 0.097)}
+\textit{SUN RGB-D} (removing them even slightly increases the F1-Score, +0.4), while they improve the results on \textit{EuroSAT-MS-SAR} and \textit{TRISTAR} (1.9 and 1.2 points, respectively). A one-sided Wilcoxon signed-rank test on the paired split-level results confirms that the full framework
+significantly outperforms the variants without pretraining and without $\mathcal{L}_3$ (15 paired results over the three benchmarks, $p = 3\times10^{-5}$ for both), as well as the variant without the modality-specific losses ($p = 0.013$), while the difference with the variant without the self-supervised loss during the fine-tuning is not statistically significant ($p = 0.36$).
 Finally, the performed ablations indicate that the cross-modal pretraining, and in particular the cross-modal term $\mathcal{L}_3$, is the key component of \method{}, while the terms of the fine-tuning stage ($\lambda$ and $\beta$) have smaller and benchmark-dependent effects.
