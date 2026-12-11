@@ -3,6 +3,7 @@
 % Tables:   python paper/make_tables_v8.py  (from the repository root) regenerates tables/*.tex from the results
 %           (v8 version of the method; make_tables.py = previous v7 version)
 \documentclass[runningheads]{llncs}
+\newif\ifanonymous \anonymoustrue   % double-blind submission: set \anonymousfalse for the camera-ready (shows the acknowledgments)
 \usepackage[T1]{fontenc}
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb}
@@ -55,6 +56,7 @@ learning}
 \input{sections/ablation}
 \input{sections/analysis}
 \input{sections/conclusion}
+\input{sections/acknowledgments}
 
 \bibliographystyle{splncs04}
 \bibliography{references}

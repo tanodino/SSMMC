@@ -136,10 +136,12 @@ The whole training procedure is summarized in Algorithm~\ref{alg:prosecco}: the 
 \label{sec:inference}
 Since no classifier is learnt, the prediction is performed with a nearest class mean rule~\citep{mensink2013ncm,snell2017prototypical} in the joint embedding
 space. At the end of the training, a prototype $\mu_k$ is computed for each class $k$ as the normalized average of
-the normalized joint embeddings of the (non-augmented) labelled pairs of that class, and stored with the model. A
+the normalized joint embeddings of the (non-augmented) labelled pairs of that class, i.e., all the pairs of class $k$ in $\mathcal{D}_l$, obtained with the averaged weights (Section~\ref{sec:settings}), and stored with the model. A
 test pair $(x_1, x_2)$ is assigned to the class of the most similar prototype:
 \begin{equation}
   \hat{y} = \arg\max_{k \in \{1, \ldots, K\}} \cos\big(\phi([E_1(x_1) \Vert E_2(x_2)]), \mu_k\big).
 \end{equation}
-This rule has no additional parameter to learn, which is beneficial when only few labelled pairs are available, and
+Only the encoders $E_1$ and $E_2$, the fusion network $\phi$ and the prototypes are used at inference time: the
+projection heads $g_m$, the cross-modal heads $h_m$ and the modality-specific heads $\psi_m$ only serve the training
+objectives and are discarded. This rule has no additional parameter to learn, which is beneficial when only few labelled pairs are available, and
 it directly exploits the geometry of the embedding space shaped by the contrastive objectives of both stages.

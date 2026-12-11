@@ -31,7 +31,7 @@ To assess the significance of these results, we perform a one-sided Wilcoxon sig
 each competing approach on the 45 paired split-level results (three benchmarks, three label budgets and five
 splits, the same splits being used by all the methods), with Holm correction. Our framework achieves a higher
 F1-Score than each competitor in all the 45 paired comparisons, and the improvement is
-statistically significant for all of them (Holm-adjusted $p < 10^{-12}$). Since the splits of the same benchmark share the test set and the pool of unlabelled pairs, the 45 paired results are not fully independent, and this test should be regarded as a summary of the comparison; the fact that our framework outperforms each competitor in all the 45 paired comparisons already shows the consistency of its improvements.
+statistically significant for all of them (Holm-adjusted $p < 10^{-12}$). These 45 paired results are, however, not fully independent: the five splits of a benchmark are different draws of the labelled pairs, nested across the three label budgets (the labelled pairs of a smaller budget are included in those of the larger ones), while the training/test partition, and thus the test set, is the same for all of them. For this reason, we also perform the same test separately on each benchmark (15 paired results per benchmark, Holm correction over the 30 tests): our framework outperforms each competitor in all the 15 paired comparisons of each benchmark, and the improvement remains statistically significant in all the cases (Holm-adjusted $p < 10^{-3}$), which indicates that it is not driven by a single benchmark.
 
 
 MSC exhibits a strong degradation in the low-label regime: its test performance reaches a maximum in the first part

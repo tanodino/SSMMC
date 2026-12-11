@@ -1,0 +1,12 @@
+% Acknowledgments (added 2026-12-11, author request). Jean Zay project xfp = 103033, allocation AD011014325R3
+% (V100/H100, 08-05-2026 -> 08-05-2027, from idrproj / idracct -s). TMLR: hidden in the anonymized submission, shown
+% with the [accepted] or [preprint] option of tmlr.sty.
+\makeatletter
+\newif\ifshowack \showackfalse
+\if@accepted \showacktrue \fi
+\if@preprint \showacktrue \fi
+\makeatother
+\ifshowack
+\subsubsection*{Acknowledgments}
+This work was granted access to the HPC resources of IDRIS under the allocation 2026-AD011014325R3 made by GENCI.
+\fi

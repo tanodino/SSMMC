@@ -125,9 +125,12 @@ the newly introduced ones ($\phi$, $\psi_1$, $\psi_2$), and a weight decay of $1
 is a two-layer MLP ($768 \rightarrow 384 \rightarrow 128$, ReLU), the heads $\psi_m$ are linear
 ($384 \rightarrow 128$), the temperature of the supervised contrastive losses is $\tau = 0.1$, and the weights of
 the modality-specific and of the self-supervised terms are $\beta = 0.5$ and $\lambda = 0.1$, respectively. An
-exponential moving average (momentum 0.95, updated at each epoch from the 30th one) of the model weights is used at
-the end of the training, and the class prototypes are computed with these weights. Gradients are clipped to a norm of 1. Since no validation set is available in the considered low-label setting, these hyper-parameters were set empirically on the basis of our previous experience, and they are shared across all the benchmarks and label budgets, without any benchmark-specific tuning.
+exponential moving average of all the model weights, $\bar{\theta} \leftarrow 0.95\,\bar{\theta} + 0.05\,\theta$,
+is updated at the end of each epoch from the 30th one (where it is initialized with the current weights $\theta$); it
+is only used for evaluation, i.e., it does not intervene in the training, differently from the teacher models of
+\textit{Semi-ViT} or \textit{Semi-SST}, and the final averaged weights are used to compute the class prototypes and to
+classify the test pairs. Gradients are clipped to a norm of 1. Since no validation set is available in the considered low-label setting, these hyper-parameters were set empirically on the basis of our previous experience, and they are shared across all the benchmarks and label budgets, without any benchmark-specific tuning.
 
-Experiments are carried out on a workstation equipped with NVIDIA RTX 3090 GPUs and on the \todo{Jean Zay
-supercomputer (NVIDIA V100 32\,GB GPUs; add the allocation in the acknowledgment)}. All the methods require only
+Experiments are carried out on a workstation equipped with NVIDIA RTX 3090 GPUs and on the Jean Zay
+supercomputer (NVIDIA V100 32\,GB GPUs). All the methods require only
 one GPU for training. \todo{code availability sentence (anonymized repository for the review)}
