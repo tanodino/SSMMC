@@ -80,6 +80,9 @@ INVALID_SOURCES = ("jz_download_v8_2026-12-02", "jz_download_v8_2026-12-03", "jz
 # TRISTAR lambda = 0 / beta = 0 are rerun on the WORKSTATION only (Jean Zay jobs cancelled, step 75); the Jean Zay export
 # keeps the old (invalid) rows in its per_split.csv when the checkpoint is missing, so these keys are ignored in EVERY
 # Jean Zay v8 export (found 2026-12-08 in jz_download_v8_2026-12-08).
+# single diverged runs excluded until their rerun is exported (2026-12-11: TCGM SimCLR init EuroSAT split 2, L_TC -> inf / NaN,
+# F1 1.57; checkpoint moved to EUROSAT_STD/TCGM_SIMCLRINIT_diverged/, rerun job 1691832)
+INVALID_RUNS = {("EUROSAT_STD", "TCGM_SIMCLRINIT", 5, 2)}
 INVALID_KEYS_ANY_JZ = {("TRISTAR_STD", "V8_ABL_NO_FT_SSL", 5), ("TRISTAR_STD", "V8_ABL_NO_MOD_SUPCON", 5)}
 
 
@@ -90,7 +93,8 @@ def load_results():
                    key=os.path.getmtime)
     sources = jz[-1:] + jz_v8[-1:] + [os.path.join(ROOT, "results", d, "per_split.csv")
                          for d in ("preds_local_ours", "preds_local_a1", "preds_local_abl", "preds_local_v8",
-                                   "preds_local_v8_mono", "preds_local_oursinit", "preds_local_competitors")]
+                                   "preds_local_v8_mono", "preds_local_oursinit", "preds_local_competitors",
+                                   "preds_local_simclrinit")]
     # preds_local_competitors: competitor checkpoints finished on Jean Zay and exported on the workstation before the next
     # Jean Zay export (2026-12-09: SF_MAE EuroSAT 50 split 0, FC_MAE EuroSAT 25 split 3, low-memory reruns)
     res = defaultdict(dict)                       # (dataset, folder, perc) -> {run: f1 x 100}
@@ -105,6 +109,8 @@ def load_results():
             key = (r["dataset"], r["folder"], int(r["perc"]))
             if (stale and key in INVALID_KEYS) or (jz_v8 and key in INVALID_KEYS_ANY_JZ):
                 continue                              # trained from the wrong TRISTAR encoders, see INVALID_KEYS
+            if key + (int(r["run"]),) in INVALID_RUNS:
+                continue
             res[key][int(r["run"])] = 100 * float(r["f1_weighted"])
     # our method (and its v8 ablations): only complete results (all 5 splits) are reported
     # (also the competitors started from our encoders, *_OURSINIT: the new table only shows complete results)
@@ -354,10 +360,12 @@ def multimodal_table(res):
 # competitors started from OUR pretrained encoders (controlled comparison agreed with the author 2026-12-04):
 # (display name, folder with the MAE start = main table, folder with our encoders); 5 labels per class
 INIT_BUDGET = 5
+# (name, MAE folder, our-init folder, SimCLR-init folder; SimCLR rows added 2026-12-11, author's request: shown with the
+# splits available so far, superscript = number of splits, difference with MAE computed on the same splits)
 INIT_ROWS = [
-    ("Semi-ViT", "SEMIVIT_FC", "SEMIVIT_FC_OURSINIT"),
-    ("TCGM", "TCGM_V2", "TCGM_OURSINIT"),
-    ("KDMvC", "KDMvC_V3", "KDMvC_OURSINIT"),
+    ("Semi-ViT", "SEMIVIT_FC", "SEMIVIT_FC_OURSINIT", "SEMIVIT_FC_SIMCLRINIT"),
+    ("TCGM", "TCGM_V2", "TCGM_OURSINIT", "TCGM_SIMCLRINIT"),
+    ("KDMvC", "KDMvC_V3", "KDMvC_OURSINIT", "KDMvC_SIMCLRINIT"),
 ]
 
 
@@ -369,18 +377,28 @@ def init_table(res):
          "\\begin{table}[t]", "\\centering",
          f"\\caption{{Competing approaches with the same initialization as our framework, {INIT_BUDGET} labelled pairs "
          "per class: weighted F1 (\\%, mean$\\pm$std over 5 splits) of the three best competitors when their encoders "
-         "start from the MAE encoders (as in Table~\\ref{tab:main}) and from our cross-modal pretrained encoders (only "
-         "the initial encoder weights change, all the other settings being unchanged). In brackets the difference with "
-         "the MAE initialization. Avg.: average over the three benchmarks (shown when all of them are available). "
-         "Best per column in bold. Differences and averages are computed before rounding.}",
+         "start from the MAE encoders (as in Table~\\ref{tab:main}), from per-modality SimCLR encoders (our pretraining "
+         "without the cross-modal term $\\mathcal{L}_3$, same recipe and budget) and from our cross-modal pretrained "
+         "encoders (only the initial encoder weights change, all the other settings being unchanged). In brackets the "
+         "difference with the MAE initialization (on the same splits). A superscript gives the number of splits when "
+         "fewer than 5 are available. Avg.: average over the three benchmarks (shown when all of them are available). "
+         "Best per column in bold (among results with all 5 splits). Differences and averages are computed before rounding.}",
          "\\label{tab:init}", "\\setlength{\\tabcolsep}{4pt}",
          "\\begin{tabular}{ll" + "c" * len(DATASETS) + "|c}", "\\toprule",
          "Method & Initialization & " + " & ".join(name for _, name in DATASETS) + " & Avg. \\\\", "\\midrule"]
-    rows = []
-    for name, f_mae, f_ours in INIT_ROWS:
+    rows, folders, starts = [], [], []
+    for name, f_mae, f_ours, f_sim in INIT_ROWS:
+        starts.append(len(rows))
         rows.append((name, "MAE", [stats(res, ds, f_mae, INIT_BUDGET) for ds, _ in DATASETS], None))
-        rows.append(("", "ours", [stats(res, ds, f_ours, INIT_BUDGET) for ds, _ in DATASETS], len(rows) - 1))
+        folders.append(f_mae)
+        ref = len(rows) - 1
+        rows.append(("", "SimCLR", [stats(res, ds, f_sim, INIT_BUDGET) for ds, _ in DATASETS], ref))
+        folders.append(f_sim)
+        rows.append(("", "ours", [stats(res, ds, f_ours, INIT_BUDGET) for ds, _ in DATASETS], ref))
+        folders.append(f_ours)
+    starts.append(len(rows))
     rows.append(("\\method{}", "ours", [stats(res, ds, OURS, INIT_BUDGET) for ds, _ in DATASETS], None))
+    folders.append(OURS)
     # average over the benchmarks (only when the 3 cells are complete); shown as an extra column (mean, n=5 splits)
     for r in rows:
         c = r[2]
@@ -396,9 +414,13 @@ def init_table(res):
             else:
                 t = fmt(c, best[j] == i)
             if ref is not None and c is not None and rows[ref][2][j] is not None:
-                t += f" ({c[0] - rows[ref][2][j][0]:+.1f})"
+                if j < len(DATASETS):                 # difference with MAE on the same splits
+                    a, b = res[(DATASETS[j][0], folders[i], INIT_BUDGET)], res[(DATASETS[j][0], folders[ref], INIT_BUDGET)]
+                    t += f" ({np.mean([a[r] - b[r] for r in a if r in b]):+.1f})"
+                else:
+                    t += f" ({c[0] - rows[ref][2][j][0]:+.1f})"
             txt.append(t)
-        if i == len(rows) - 1 or (i > 0 and i % 2 == 0):
+        if i in starts[1:]:
             L.append("\\midrule")
         L.append(f"{name} & {init} & " + " & ".join(txt) + " \\\\")
     L += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
