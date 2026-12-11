@@ -46,7 +46,7 @@ contrastive losses defined on a joint embedding and on modality-specific embeddi
 objectives are still optimized on the unlabelled pairs. Finally, the prediction is performed by assigning each
 sample to the closest class prototype in the joint embedding space, without learning any parametric classifier.
 We evaluated \method{} on three multi-modal benchmarks, covering indoor scene recognition, remote sensing and
-human action recognition, under different label budgets. \method{} outperforms both baseline and state-of-the-art competing approaches in all the considered settings. Our analyses further show that the cross-modal pretraining is the key component of the framework, and that it also improves existing semi-supervised approaches when used to initialize their encoders. Our code is publicly available
+human action recognition, under different label budgets. \method{} outperforms both baseline and state-of-the-art competing approaches in all the considered settings. Our analyses further show that the pretraining stage, and in particular its cross-modal term, is the key component of the framework, and that the pretrained encoders also improve existing semi-supervised approaches when used to initialize them. Our code is publicly available
 \todo{anonymized link}.
 \end{abstract}
 

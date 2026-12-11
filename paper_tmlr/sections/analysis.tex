@@ -47,8 +47,7 @@ labelled pairs per class.
 We can observe that all the competing approaches benefit substantially from our pretrained encoders, with average
 gains of 8.4, 13.0 and 8.1 points for \textit{Semi-ViT}, \textit{TCGM} and \textit{KDMvC}, respectively, and gains
 of more than 17 points on \textit{SUN RGB-D} for \textit{TCGM} and \textit{KDMvC}; the only exception is
-\textit{KDMvC} on \textit{EuroSAT-MS-SAR}, which slightly decreases (-1.6 points). This result underlines that the representations
-learnt by our cross-modal pretraining are useful beyond our framework, and that they can directly improve existing
+\textit{KDMvC} on \textit{EuroSAT-MS-SAR}, which slightly decreases (-1.6 points). This result underlines that the representations learnt by our pretraining on the unlabelled in-domain data are useful beyond our framework, and that they can directly improve existing
 semi-supervised approaches when only few labelled samples are available. Nonetheless, even when all the methods
 start from the same encoders, \method{} still achieves the best average F1-Score (59.8 vs.\ 58.3 achieved by the
 best competitor, \textit{TCGM}). A one-sided Wilcoxon signed-rank test on the 15 paired split-level results (three benchmarks and five splits) shows that \method{} significantly outperforms \textit{Semi-ViT} and \textit{KDMvC} ($p = 3\times10^{-5}$ and $p = 4\times10^{-4}$, respectively), while the difference with \textit{TCGM} is not statistically significant ($p = 0.13$). More in detail, our framework clearly outperforms all the competitors on
@@ -56,7 +55,7 @@ best competitor, \textit{TCGM}). A one-sided Wilcoxon signed-rank test on the 15
 \textit{EuroSAT-MS-SAR}, where all the pretrained approaches achieve high scores, \textit{TCGM} with our encoders slightly outperforms our framework (89.2 vs.\ 88.5). Interestingly, the competitors that rely on pseudo-labels do not always
 take advantage of the better initialization: \textit{Semi-ViT} obtains the smallest gain on \textit{SUN RGB-D}
 and \textit{TRISTAR}, and on \textit{SUN RGB-D} its semi-supervised stage even degrades its supervised starting point
-on four of the five splits, with the pseudo-labels concentrating on a few classes. Summing up, this analysis indicates that the cross-modal pretraining is the main source of the advantage of \method{}, since it benefits every competing approach, while, starting from the same encoders, the supervised contrastive fine-tuning of our framework performs on par with the strongest competitor (\textit{TCGM}) on average and significantly better than \textit{Semi-ViT} and \textit{KDMvC}.
+on four of the five splits, with the pseudo-labels concentrating on a few classes. Summing up, this analysis indicates that a large part of the gains stems from the pretraining of the encoders on the unlabelled in-domain data, which benefits every competing approach, while, starting from the same encoders, the supervised contrastive fine-tuning of our framework performs on par with the strongest competitor (\textit{TCGM}) on average and significantly better than \textit{Semi-ViT} and \textit{KDMvC}.
 
 \subsection{Benefit of Multi-Modality}
 \label{sec:multimodal}
