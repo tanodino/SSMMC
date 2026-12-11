@@ -26,7 +26,8 @@ same scene. We underline that these gains are obtained without exploiting any la
 \subsection{Competing Approaches with the Same Initialization}
 \label{sec:init}
 % plan (E9), AGREED with the author 2026-12-04: controlled comparison, 5 labelled pairs per class, 3 datasets x 5 splits;
-% the 3 best competitors of Table main (Semi-ViT, TCGM (MAE init), KDMvC) restarted from OUR pretrained encoders
+% 3 competitors of Table main (Semi-ViT, TCGM, KDMvC) restarted from OUR pretrained encoders (2026-12-11, author: table
+% format Method / Method + ours, TCGM = from-scratch row of Table main; SimCLR-init runs done but not shown for now)
 % (<DS>/PRETRAIN_V2, L1 + L2 + L3), ONLY the initial encoder weights change (new scripts tcgm_main_v3.py,
 % kdmvc_training_v4.py, baselines_main_v6.py + semivit_main_v2.py, init loader ours_init.py); folders *_OURSINIT.
 % SUN RGB-D on the workstation (logs/oursinit), EuroSAT / TRISTAR on Jean Zay (submit_oursinit_v100.sh).
@@ -34,20 +35,17 @@ same scene. We underline that these gains are obtained without exploiting any la
 % SUN RGB-D 44.3 (vs 26.1 with MAE), mention in the text only if useful.
 Since the pretraining stage is the most important component of our framework (Section~\ref{sec:ablation}), a natural
 question is whether the advantage of \method{} over the competing approaches simply stems from a better
-initialization of the encoders. With the aim to answer this question, we restart the three best competitors of
-Table~\ref{tab:main} (\textit{Semi-ViT}, \textit{TCGM (MAE init)} and \textit{KDMvC}) from the encoders learnt by our
-cross-modal pretraining instead of the MAE ones. To set up a controlled comparison, only the initial weights of the
-encoders change: the architecture, the training procedure and all the hyperparameters of each competitor are kept
+initialization of the encoders. With the aim to answer this question, we restart three competitors of Table~\ref{tab:main} (\textit{Semi-ViT}, \textit{TCGM} and \textit{KDMvC}) from the encoders learnt by our cross-modal pretraining instead of their original initialization (MAE encoders for \textit{Semi-ViT} and \textit{KDMvC}, random initialization for \textit{TCGM}). To set up a controlled comparison, only the initial weights of the encoders change (and, for \textit{TCGM}, the learning rate of the encoders, set as for the other pretrained competitors): the architecture, the training procedure and all the hyperparameters of each competitor are kept
 exactly as in the main comparison, and no further tuning is performed, since no validation set is available. In
 this setting, all the methods start from the same encoders, so that the comparison isolates the contribution of the
 semi-supervised fine-tuning and inference strategies. Table~\ref{tab:init} reports the results obtained with 5
-labelled pairs per class. \todo{SimCLR rows of Table~\ref{tab:init} (2026-12-11): partial results, runs in progress; their description and discussion to be written once all the splits are available}
+labelled pairs per class.
 
 \input{tables/init_table}
 
 % Draft 2026-12-08 from Table init; KDMvC EuroSAT-MS-SAR complete 2026-12-09 (split 1 rerun on the workstation).
 We can observe that all the competing approaches benefit substantially from our pretrained encoders, with average
-gains of 8.4, 10.8 and 8.1 points for \textit{Semi-ViT}, \textit{TCGM} and \textit{KDMvC}, respectively, and gains
+gains of 8.4, 13.0 and 8.1 points for \textit{Semi-ViT}, \textit{TCGM} and \textit{KDMvC}, respectively, and gains
 of more than 17 points on \textit{SUN RGB-D} for \textit{TCGM} and \textit{KDMvC}; the only exception is
 \textit{KDMvC} on \textit{EuroSAT-MS-SAR}, which slightly decreases (-1.6 points). This result underlines that the representations
 learnt by our cross-modal pretraining are useful beyond our framework, and that they can directly improve existing

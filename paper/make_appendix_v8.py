@@ -123,14 +123,14 @@ def per_split_tables():
     p = m.ABL_BUDGET
     groups = [("Ablation (Table~\\ref{tab:ablation})", [(f, n) for f, n in m.ABL_ROWS])]
     init = []
-    for name, mae, ours, sim in m.INIT_ROWS:
-        init += [(mae, f"{name} (MAE init)"), (sim, f"{name} (SimCLR init)"), (ours, f"{name} (our init)")]
-    groups.append(("Same initialization (Table~\\ref{tab:init})", init))
+    for name, base, ours, sim in m.INIT_ROWS:
+        init += [(base, name)] + ([(sim, f"{name} + SimCLR")] if m.SHOW_SIMCLR else []) + [(ours, f"{name} + ours")]
+    groups.append(("Competitors with our pretrained encoders (Table~\\ref{tab:init})", init))
     mono = [(f"V8_MONO_{x}", f"Mono-modal, {m.MOD_NAMES[x]}") for ds, _ in m.DATASETS for x in m.MODALITIES[ds]]
     groups.append(("Mono-modal counterparts (Table~\\ref{tab:multimodal})", mono))
     L = ["\\begin{table}[h]", "\\centering",
          f"\\caption{{Per-split weighted F1 (\\%) of the analyses with {p} labelled pairs per class: ablation "
-         "variants, competing approaches with the MAE, SimCLR and our initialization, and mono-modal counterparts "
+         "variants, competing approaches as in Table~\\ref{tab:main} and starting from our pretrained encoders, and mono-modal counterparts "
          "(each mono-modal model only exists on the benchmark of its modality).}",
          "\\label{tab:app_split_5lab}", "\\setlength{\\tabcolsep}{2pt}", "\\resizebox{\\textwidth}{!}{%",
          "\\begin{tabular}{l" + "ccccc" * len(m.DATASETS) + "}", "\\toprule",
