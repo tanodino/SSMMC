@@ -4,15 +4,14 @@
 % AGREED with the author (2026-11-30): 4 variants, 3 datasets x 5 splits each (60 runs), ALL DONE (2026-12-03):
 %   V8_ABL_NO_PRETRAIN   v8 fine-tuning from randomly initialized encoders, lr 1e-4 for all modules (as A1)
 %   V8_ABL_NO_CROSS      no L3 in both stages: v8 fine-tuning from the SimCLR (L1+L2) encoders (PRETRAIN_V2_NOCROSS)
-%   V8_ABL_NO_FT_SSL     lambda = 0: supervised contrastive losses only during the fine-tuning
+%   V8_ABL_NO_FT_SSL     lambda = 0: supervised contrastive losses only during the fine-tuning -- REMOVED from the paper 2026-12-11 (author)
 %   V8_ABL_NO_MOD_SUPCON beta = 0: only the joint supervised contrastive loss
 %   (the "CE + linear classifier" variant was dropped by the author)
 \input{tables/ablation_table}
 With the aim to analyze the interplay between the different components of \method{}, we consider the following
 variants, evaluated with 5 labelled pairs per class: i) \textit{w/o pretraining}, where the fine-tuning starts from
 randomly initialized encoders; ii) \textit{w/o cross-modal loss}, where $\mathcal{L}_3$ is removed from both the
-pretraining and the fine-tuning stages; iii) \textit{w/o self-supervised loss in fine-tuning}, where $\lambda = 0$; and iv) \textit{w/o per-modality
-SupCon}, where $\beta = 0$. Results are reported in Table~\ref{tab:ablation}.
+pretraining and the fine-tuning stages; and iii) \textit{w/o per-modality SupCon}, where $\beta = 0$. Results are reported in Table~\ref{tab:ablation}.
 
 % Draft 2026-12-04 from the final ablation table (all 4 variants x 3 datasets x 5 splits available).
 Firstly, we observe a clear positive impact of the self-supervised pretraining: when the fine-tuning starts from
@@ -23,15 +22,7 @@ performance on all the benchmarks (-5.3, -10.4 and -4.5 points). This is particu
 \textit{EuroSAT-MS-SAR}, where the variant without $\mathcal{L}_3$ (78.1) performs close to the variant without any
 pretraining (77.4), which indicates that, on this benchmark, almost all the benefit of the pretraining stems from
 the alignment between the two modalities, consistently with the analysis of Section~\ref{sec:knn}.
-Thirdly, the
-self-supervised loss on the unlabelled pairs during the fine-tuning ($\lambda > 0$) improves the results on
-\textit{SUN RGB-D} and \textit{EuroSAT-MS-SAR} (2.8 and 1.8 points), showing that the unlabelled data remain useful
-once the encoders have been pretrained, while it decreases them on \textit{TRISTAR} (-3.7 points, on all the
-splits), so that its effect is limited on average (0.3 points). This suggests that, when each modality is only weakly
-discriminative, as for \textit{TRISTAR} (Section~\ref{sec:multimodal}), keeping the self-supervised objectives
-during the fine-tuning can compete with the supervised signal provided by the few labelled pairs.
-\todo{author: check this interpretation of the TRISTAR behaviour}
-Fourthly, the modality-specific supervised contrastive losses ($\beta > 0$) have a negligible impact on
+Thirdly, the modality-specific supervised contrastive losses ($\beta > 0$) have a negligible impact on
 \textit{SUN RGB-D} (removing them even slightly increases the F1-Score, +0.4), while they improve the results on \textit{EuroSAT-MS-SAR} and \textit{TRISTAR} (1.9 and 1.2 points, respectively). A one-sided Wilcoxon signed-rank test on the paired split-level results confirms that the full framework
-significantly outperforms the variants without pretraining and without $\mathcal{L}_3$ (15 paired results over the three benchmarks, $p = 3\times10^{-5}$ for both), as well as the variant without the modality-specific losses ($p = 0.013$), while the difference with the variant without the self-supervised loss during the fine-tuning is not statistically significant ($p = 0.36$).
-Finally, the performed ablations indicate that the cross-modal pretraining, and in particular the cross-modal term $\mathcal{L}_3$, is the key component of \method{}, while the terms of the fine-tuning stage ($\lambda$ and $\beta$) have smaller and benchmark-dependent effects.
+significantly outperforms the variants without pretraining and without $\mathcal{L}_3$ (15 paired results over the three benchmarks, $p = 3\times10^{-5}$ for both), as well as the variant without the modality-specific losses ($p = 0.013$).
+Finally, the performed ablations indicate that the cross-modal pretraining, and in particular the cross-modal term $\mathcal{L}_3$, is the key component of \method{}, while the modality-specific losses of the fine-tuning stage bring a smaller, although significant, improvement.

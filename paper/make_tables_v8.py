@@ -65,7 +65,8 @@ ABL_ROWS = [
     ("OURS_V8_SUPCON", "Full method"),
     ("V8_ABL_NO_PRETRAIN", "w/o pretraining (random init)"),
     ("V8_ABL_NO_CROSS", "w/o cross-modal loss $\\mathcal{L}_3$ (both stages)"),
-    ("V8_ABL_NO_FT_SSL", "w/o self-supervised loss in fine-tuning"),
+    # ("V8_ABL_NO_FT_SSL", "w/o self-supervised loss in fine-tuning"),   # removed 2026-12-11 (author): the ablation of the
+    #   self-supervised terms is kept only through L3 in the whole framework (pretraining + fine-tuning)
     ("V8_ABL_NO_MOD_SUPCON", "w/o per-modality SupCon ($\\beta=0$)"),
 ]   # 4 variants agreed with the author 2026-11-30 (CE + linear classifier variant dropped)
 
