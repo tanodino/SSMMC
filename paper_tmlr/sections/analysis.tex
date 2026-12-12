@@ -17,7 +17,7 @@ We can observe that the representations learnt by our pretraining are systematic
 MAE ones, for all the modalities of the three benchmarks, with gains ranging from 7.6 points (SAR on
 \textit{EuroSAT-MS-SAR}) to 25.6 points (MS on \textit{EuroSAT-MS-SAR}). When the cross-modal term is removed from
 the pretraining (SimCLR column), the quality of the encoders decreases for all the modalities, even if with different
-margins: the gain provided by $\mathcal{L}_3$ is large for MS (19.3 points), RGB (7.0), SAR and Thermal (4.3), while
+margins: the gain provided by $\mathcal{L}_{con}^{cr}$ is large for MS (19.3 points), RGB (7.0), SAR and Thermal (4.3), while
 it is limited for the Depth modality on \textit{SUN RGB-D} (0.6) and \textit{TRISTAR} (1.5). This behaviour
 underlines that the cross-modal alignment does not only make the two representations consistent, but it also acts
 as an additional source of supervision for each modality, the other modality providing a complementary view of the

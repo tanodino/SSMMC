@@ -66,7 +66,7 @@ ABL_BUDGET = 5
 ABL_ROWS = [
     ("OURS_V8_SUPCON", "Full method"),
     ("V8_ABL_NO_PRETRAIN", "w/o pretraining (random init)"),
-    ("V8_ABL_NO_CROSS", "w/o cross-modal loss $\\mathcal{L}_3$ (both stages)"),
+    ("V8_ABL_NO_CROSS", "w/o cross-modal loss $\\mathcal{L}_{con}^{cr}$ (both stages)"),   # L_3 renamed by the author 2026-12-12 (TMLR)
     ("V8_ABL_NO_FT_SSL", "w/o self-supervised loss in fine-tuning"),   # removed then restored 2026-12-11 (author)
     ("V8_ABL_NO_MOD_SUPCON", "w/o per-modality SupCon ($\\beta=0$)"),
 ]   # 4 variants agreed with the author 2026-11-30 (CE + linear classifier variant dropped)
