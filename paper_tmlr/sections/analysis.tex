@@ -90,3 +90,39 @@ Interestingly, on \textit{SUN RGB-D} and \textit{TRISTAR}, both mono-modal count
 multi-modal competing approaches in the same setting (Table~\ref{tab:main}). This highlights the effectiveness of
 the combination of self-supervised pretraining and supervised contrastive fine-tuning when only few labelled
 samples are available, the joint exploitation of the two modalities bringing a further notable improvement.
+
+\subsection{Missing Modality at Inference Time}
+\label{sec:missing}
+% AGREED with the author 2026-12-15: own subsection, 5 labelled pairs per class; ProSeCCo with the per-modality
+% prototypes on p_m only (no imputation of the missing modality); TCGM = from-scratch row of Table main, prediction of
+% the classifier h_m of the available modality; reference = mono-modal counterpart (Table multimodal). Score-fusion
+% baselines of Table main (SF scratch, SF MAE init, FixMatch WRN) added at the author's request (2026-12-15), same rule.
+% Post-hoc, no training: missing_modality_v8.py (ours, TCGM) and missing_modality_v8_sf.py (score fusion)
+% -> results/missing_modality_v8/per_split{,_sf}.csv; table: make_tables_v8.py --missing_only (Both = Table main).
+In real-world scenarios, one of the two modalities may not be available at inference time (e.g., due to a sensor
+failure or to a missing acquisition). Thanks to its per-modality branch, \method{} can directly deal with this
+setting, without any retraining: the class prototypes are computed, as for $z$, as the normalized class means of the
+per-modality embeddings $p_m$ of the labelled samples of the available modality, and each test sample is assigned to
+the class of the most similar prototype. We compare this strategy with the mono-modal counterpart of our framework
+(Section~\ref{sec:multimodal}), which is trained on the available modality only, and with the competitors of
+Table~\ref{tab:main} that learn a classifier for each modality and can thus directly predict from a single modality,
+i.e., the score-fusion baselines (\textit{SF} and \textit{FixMatch}) and \textit{TCGM}. Table~\ref{tab:missing} reports the results obtained with 5 labelled pairs per class.
+
+\input{tables/missing_table}
+
+% Draft 2026-12-15 from Table missing (gains computed before rounding).
+We can observe that, when only one modality is available at inference time, \method{} outperforms its mono-modal
+counterpart for all the modalities of the three benchmarks (and on 29 out of the 30 splits), with gains ranging from
+1.3 points (Depth on \textit{TRISTAR}) to 20.7 points (MS on \textit{EuroSAT-MS-SAR}). This result indicates that
+training with both modalities remains beneficial even when one of them is missing at test time: the representation
+of each modality takes advantage of the other one during both the pretraining and the fine-tuning, in line with the
+observations of Section~\ref{sec:knn}. \method{} also outperforms all the competitors with a single modality in all the cases, by at least 3.4 points
+(SAR on \textit{EuroSAT-MS-SAR}, w.r.t.\ \textit{TCGM}).
+With respect to the full model, the absence of one modality costs about 8 points on \textit{SUN RGB-D}, 5.4 (Depth
+available) and 1.0 (Thermal available) points on \textit{TRISTAR}, and 12.8 points on \textit{EuroSAT-MS-SAR} when
+only SAR is available, while, when only MS is available, the per-modality prediction even outperforms the joint one
+(91.8 vs.\ 88.5, on all five splits). We underline that the competitors exhibit a similar behaviour: on
+\textit{EuroSAT-MS-SAR}, the MS classifier alone performs on par with or better than the fusion of the two modalities
+for \textit{SF} (scratch), \textit{FixMatch} and \textit{TCGM}, and on \textit{TRISTAR} all the competitors obtain
+almost the same results with one or two modalities.
+\todo{author: how to comment the EuroSAT MS-only $>$ both result (joint embedding not fully exploiting the most informative modality?)}
