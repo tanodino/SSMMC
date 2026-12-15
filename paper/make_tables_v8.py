@@ -69,7 +69,8 @@ ABL_ROWS = [
     ("V8_ABL_NO_CROSS", "w/o cross-modal loss $\\mathcal{L}_{con}^{cr}$ (both stages)"),   # L_3 renamed by the author 2026-12-12 (TMLR)
     ("V8_ABL_NO_FT_SSL", "w/o self-supervised loss in fine-tuning"),   # removed then restored 2026-12-11 (author)
     ("V8_ABL_NO_MOD_SUPCON", "w/o per-modality SupCon ($\\beta=0$)"),
-]   # 4 variants agreed with the author 2026-11-30 (CE + linear classifier variant dropped)
+    ("V8_ABL_CE_LINEAR", "linear classifier with CE (w/o SupCon and prototypes)"),   # added 2026-12-15 (author): linear classifier on z + CE, no SupCon / psi_m, labelled pairs without augmentation
+]   # 4 variants agreed with the author 2026-11-30 + the CE variant (2026-12-15)
 
 
 # TRISTAR pretraining mix-up (found 2026-12-05): on Jean Zay, TRISTAR_STD/PRETRAIN_V2/checkpoint_latest.pth was the
@@ -117,7 +118,8 @@ def load_results():
     # our method (and its v8 ablations): only complete results (all 5 splits) are reported
     # (also the competitors started from our encoders, *_OURSINIT: the new table only shows complete results)
     # (author 2026-12-07: the ablation variants are shown with the splits available so far, superscript = n splits)
-    for key in [k for k in res if k[1] == OURS or k[1].startswith("V8_MONO_") or k[1].endswith("_OURSINIT")]:
+    for key in [k for k in res if k[1] == OURS or k[1].startswith("V8_MONO_") or k[1].endswith("_OURSINIT")
+                or k[1] == "V8_ABL_CE_LINEAR"]:   # CE ablation (2026-12-15): shown only when complete
         if len(res[key]) < N_SPLITS:
             del res[key]
     return res, used
