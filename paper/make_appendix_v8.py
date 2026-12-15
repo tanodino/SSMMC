@@ -82,7 +82,7 @@ def macro_table():
     cols = [(ds, p) for ds, _ in m.DATASETS for p in m.BUDGETS]
     L = ["\\begin{table}[h]", "\\centering",
          "\\caption{Main comparison with the macro F1 (\\%, mean$\\pm$std over 5 splits), same runs as "
-         "Table~\\ref{tab:main}; a superscript gives the number of splits when fewer than 5 are available.}",
+         "Table~\\ref{tab:main}.}",
          "\\label{tab:app_macro}", "\\setlength{\\tabcolsep}{2.5pt}", "\\resizebox{\\textwidth}{!}{%",
          "\\begin{tabular}{l" + "ccc" * len(m.DATASETS) + "}", "\\toprule",
          " & " + " & ".join(f"\\multicolumn{{3}}{{c}}{{{n}}}" for _, n in m.DATASETS) + " \\\\",

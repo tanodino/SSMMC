@@ -124,5 +124,6 @@ only SAR is available, while, when only MS is available, the per-modality predic
 (91.8 vs.\ 88.5, on all five splits). We underline that the competitors exhibit a similar behaviour: on
 \textit{EuroSAT-MS-SAR}, the MS classifier alone performs on par with or better than the fusion of the two modalities
 for \textit{SF} (scratch), \textit{FixMatch} and \textit{TCGM}, and on \textit{TRISTAR} all the competitors obtain
-almost the same results with one or two modalities.
+almost the same results with one or two modalities (for \textit{TCGM}, whose objective maximizes the agreement between
+the per-modality classifiers, the two classifiers provide the same prediction on about 99\% of the test samples).
 \todo{author: how to comment the EuroSAT MS-only $>$ both result (joint embedding not fully exploiting the most informative modality?)}
