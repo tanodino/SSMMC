@@ -73,6 +73,9 @@ def build_model(folder, config, n_classes, mods=None):
             return (MonoSupConModelV8(config.img_size_m1, config.in_chans_m1, n_classes),
                     lambda m, a, b: m.predict(a))
         return MonoSupConModelV8(config.img_size_m2, config.in_chans_m2, n_classes), lambda m, a, b: m.predict(b)
+    if folder.startswith("V8_ABL_CE_LINEAR"):          # CE ablations (2026-12-15): linear classifier on z, logits
+        from ssl_pretrained_classif_v8_ce import LinearCEModelV8   # _AUG variant: same model
+        return LinearCEModelV8(config), lambda m, a, b: m.predict(a, b)
     if folder.startswith(("OURS_V8", "V8_ABL_")):       # v8 and its ablations: same model
         # v8 (SupCon): cosine similarity of the normalized joint embedding z to the class prototypes stored in the
         # checkpoint (nearest class mean)

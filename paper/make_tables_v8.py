@@ -69,7 +69,7 @@ ABL_ROWS = [
     ("V8_ABL_NO_CROSS", "w/o cross-modal loss $\\mathcal{L}_{con}^{cr}$ (both stages)"),   # L_3 renamed by the author 2026-12-12 (TMLR)
     ("V8_ABL_NO_FT_SSL", "w/o self-supervised loss in fine-tuning"),   # removed then restored 2026-12-11 (author)
     ("V8_ABL_NO_MOD_SUPCON", "w/o per-modality SupCon ($\\beta=0$)"),
-    ("V8_ABL_CE_LINEAR", "linear classifier with CE (w/o SupCon and prototypes)"),   # added 2026-12-15 (author): linear classifier on z + CE, no SupCon / psi_m, labelled pairs without augmentation
+    ("V8_ABL_CE_LINEAR_AUG", "linear classifier with CE (w/o SupCon and prototypes)"),   # 2026-12-16 (author, option a): linear classifier on z + CE, no SupCon / psi_m, labelled pairs in 2 augmented views as ProSeCCo (V8_ABL_CE_LINEAR = no augmentation: run, not shown)
 ]   # 4 variants agreed with the author 2026-11-30 + the CE variant (2026-12-15)
 
 
@@ -97,7 +97,7 @@ def load_results():
     sources = jz[-1:] + jz_v8[-1:] + [os.path.join(ROOT, "results", d, "per_split.csv")
                          for d in ("preds_local_ours", "preds_local_a1", "preds_local_abl", "preds_local_v8",
                                    "preds_local_v8_mono", "preds_local_oursinit", "preds_local_competitors",
-                                   "preds_local_simclrinit")]
+                                   "preds_local_simclrinit", "preds_local_abl_ce")]
     # preds_local_competitors: competitor checkpoints finished on Jean Zay and exported on the workstation before the next
     # Jean Zay export (2026-12-09: SF_MAE EuroSAT 50 split 0, FC_MAE EuroSAT 25 split 3, low-memory reruns)
     res = defaultdict(dict)                       # (dataset, folder, perc) -> {run: f1 x 100}
@@ -119,7 +119,7 @@ def load_results():
     # (also the competitors started from our encoders, *_OURSINIT: the new table only shows complete results)
     # (author 2026-12-07: the ablation variants are shown with the splits available so far, superscript = n splits)
     for key in [k for k in res if k[1] == OURS or k[1].startswith("V8_MONO_") or k[1].endswith("_OURSINIT")
-                or k[1] == "V8_ABL_CE_LINEAR"]:   # CE ablation (2026-12-15): shown only when complete
+                or k[1].startswith("V8_ABL_CE_LINEAR")]:   # CE ablation (2026-12-15): shown only when complete
         if len(res[key]) < N_SPLITS:
             del res[key]
     return res, used
@@ -500,6 +500,11 @@ if __name__ == "__main__":
     res, used = load_results()
     if not used:
         sys.exit("no per_split.csv found")
+    if "--ablation_only" in sys.argv:  # TMLR only (2026-12-16): writes paper_tmlr/tables/ablation_table.tex only
+        with open(os.path.join(OUT_TMLR, "ablation_table.tex"), "w") as fh:
+            fh.write(ablation_table(res))
+        print("written", os.path.join("paper_tmlr", "tables", "ablation_table.tex"))
+        sys.exit(0)
     if "--missing_only" in sys.argv:   # TMLR only (LNCS paper/ frozen since 2026-12-11): writes paper_tmlr/tables only
         with open(os.path.join(OUT_TMLR, "missing_table.tex"), "w") as fh:
             fh.write(missing_table(res))

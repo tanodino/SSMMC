@@ -6,13 +6,20 @@
 %   V8_ABL_NO_CROSS      no L3 in both stages: v8 fine-tuning from the SimCLR (L1+L2) encoders (PRETRAIN_V2_NOCROSS)
 %   V8_ABL_NO_FT_SSL     lambda = 0: supervised contrastive losses only during the fine-tuning (removed 2026-12-11, restored 2026-12-11 by the author)
 %   V8_ABL_NO_MOD_SUPCON beta = 0: only the joint supervised contrastive loss
-%   (the "CE + linear classifier" variant was dropped by the author)
+%   V8_ABL_CE_LINEAR_AUG (added 2026-12-15/16, author, option a) linear classifier on z trained with CE, no SupCon,
+%                        no per-modality heads, labelled pairs in 2 augmented views as ProSeCCo (ssl_pretrained_classif_v8_ce_aug.py);
+%                        the variant without augmentation (V8_ABL_CE_LINEAR) was also run but is not shown (author):
+%                        48.1 / 84.8 / 46.1, avg 59.7, ProSeCCo wins 8/15, p = 0.40 (the TRISTAR gain comes from
+%                        the absence of augmentation of the labelled pairs, not from the head).
 \input{tables/ablation_table}
 With the aim to analyze the interplay between the different components of \method{}, we consider the following
 variants, evaluated with 5 labelled pairs per class: i) \textit{w/o pretraining}, where the fine-tuning starts from
 randomly initialized encoders; ii) \textit{w/o cross-modal loss}, where $\mathcal{L}_{con}^{cr}$ is removed from both the
-pretraining and the fine-tuning stages; iii) \textit{w/o self-supervised loss in fine-tuning}, where $\lambda = 0$; and iv) \textit{w/o per-modality
-SupCon}, where $\beta = 0$. Results are reported in Table~\ref{tab:ablation}.
+pretraining and the fine-tuning stages; iii) \textit{w/o self-supervised loss in fine-tuning}, where $\lambda = 0$; iv) \textit{w/o per-modality
+SupCon}, where $\beta = 0$; and v) \textit{linear classifier with CE}, where the supervised contrastive losses and the
+nearest class mean rule are replaced by a linear classifier on the joint embedding $z$, trained with the cross-entropy
+loss on the same (augmented) labelled pairs, the self-supervised losses on the unlabelled pairs being unchanged.
+Results are reported in Table~\ref{tab:ablation}.
 
 % Draft 2026-12-04 from the final ablation table (all 4 variants x 3 datasets x 5 splits available).
 Firstly, we observe a clear positive impact of the self-supervised pretraining: when the fine-tuning starts from
@@ -32,6 +39,12 @@ discriminative, as for \textit{TRISTAR} (Section~\ref{sec:multimodal}), keeping 
 during the fine-tuning can compete with the supervised signal provided by the few labelled pairs.
 \todo{author: check this interpretation of the TRISTAR behaviour}
 Fourthly, the modality-specific supervised contrastive losses ($\beta > 0$) have a negligible impact on
-\textit{SUN RGB-D} (removing them even slightly increases the F1-Score, +0.4), while they improve the results on \textit{EuroSAT-MS-SAR} and \textit{TRISTAR} (1.9 and 1.2 points, respectively). A one-sided Wilcoxon signed-rank test on the paired split-level results confirms that the full framework
-significantly outperforms the variants without pretraining and without $\mathcal{L}_{con}^{cr}$ (15 paired results over the three benchmarks, Holm correction over the four variants, adjusted $p = 1.2\times10^{-4}$ for both), as well as the variant without the modality-specific losses (adjusted $p = 0.026$), while the difference with the variant without the self-supervised loss during the fine-tuning is not statistically significant (adjusted $p = 0.36$).
-Finally, the performed ablations indicate that the cross-modal pretraining, and in particular the cross-modal term $\mathcal{L}_{con}^{cr}$, is the key component of \method{}, while the terms of the fine-tuning stage ($\lambda$ and $\beta$) have smaller and benchmark-dependent effects.
+\textit{SUN RGB-D} (removing them even slightly increases the F1-Score, +0.4), while they improve the results on \textit{EuroSAT-MS-SAR} and \textit{TRISTAR} (1.9 and 1.2 points, respectively).
+Fifthly, replacing the supervised contrastive fine-tuning and the prototype-based prediction with a standard linear
+classifier trained with the cross-entropy loss decreases the performance on all the benchmarks (-1.1, -5.8 and -0.7
+points), the largest drop being observed on \textit{EuroSAT-MS-SAR}, which shows that, with only a few labelled pairs,
+the supervised contrastive fine-tuning exploits the pretrained representations better than a parametric classifier.
+A one-sided Wilcoxon signed-rank test on the paired split-level results confirms that the full framework
+significantly outperforms the variants without pretraining and without $\mathcal{L}_{con}^{cr}$ (15 paired results over the three benchmarks, Holm correction over the five variants, adjusted $p = 1.5\times10^{-4}$ for both), as well as the variant with the linear classifier (adjusted $p = 1.7\times10^{-3}$, 13 wins out of 15) and the variant without the modality-specific losses (adjusted $p = 0.026$), while the difference with the variant without the self-supervised loss during the fine-tuning is not statistically significant (adjusted $p = 0.36$).
+Finally, the performed ablations indicate that the cross-modal pretraining, and in particular the cross-modal term $\mathcal{L}_{con}^{cr}$, is the key component of \method{}, while the terms of the fine-tuning stage ($\lambda$ and $\beta$) have smaller and benchmark-dependent effects, and the
+supervised contrastive fine-tuning with prototype-based prediction consistently outperforms a standard linear classifier.
