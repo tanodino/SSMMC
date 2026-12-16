@@ -12,11 +12,11 @@
   processed by its own ViT encoder $E_m$, and the encoders are trained with two within-modality contrastive losses
   ($\mathcal{L}_{con}^{m}$, heads $g_m$ with $m \in \{1,2\}$) and a cross-modal contrastive loss ($\mathcal{L}_{con}^{cr}$, heads $h_m$ with $m \in \{1,2\}$).
   (b) Semi-supervised fine-tuning: the final CLS tokens $c_1$ and $c_2$ of the labelled samples (two augmented views
-  per pair) are mapped to a joint embedding $z=\phi([c_1 \Vert c_2])$ and to two modality-specific embeddings
+  per sample) are mapped to a joint embedding $z=\phi([c_1 \Vert c_2])$ and to two modality-specific embeddings
   $p_m=\psi_m(c_m)$ with $m \in \{1,2\}$, on which supervised contrastive losses are optimized, while the self-supervised losses of (a)
   are still optimized on the unlabelled samples. (c) Inference: a test pair is assigned to the class whose prototype
   (mean joint embedding of the labelled samples of that class) is the most similar to its joint embedding $z$. Only
-  $E_1$, $E_2$, $\phi$ and the class prototypes are kept at inference time.}
+  $E_1$, $E_2$, $\phi$ and the class prototypes are used at inference time (the heads $\psi_m$ are also kept to deal with a missing modality, Section~\ref{sec:missing}).}
   \label{fig:framework}
 \end{figure}
 
@@ -74,7 +74,7 @@ concatenation of the two CLS tokens to a joint embedding $z = \phi([c_1 \Vert c_
 and $\psi_2$ that map each CLS token to a modality-specific embedding $p_m = \psi_m(c_m)$.
 
 The first term of the fine-tuning objective is directly related to the downstream classification task. Instead of a
-classifier trained with the cross-entropy loss, we adopt the supervised contrastive loss~\citep{khosla2020supcon},
+classifier trained with the cross-entropy loss, we adopt the supervised contrastive (SupCon) loss~\citep{khosla2020supcon},
 which is consistent with the contrastive objectives used to pretrain the encoders. Given a batch of $B$ labelled
 samples, each one seen in two augmented views, and the normalized embeddings $\{\hat{e}_i\}_{i=1}^{2B}$, the loss
 reads:
@@ -108,6 +108,7 @@ The whole training procedure is summarized in Algorithm~\ref{alg:prosecco}: the 
 \begin{algorithm}[t]
 \caption{Training procedure of \method{}.}
 \label{alg:prosecco}
+\footnotesize
 \begin{algorithmic}[1]
 \Require labelled samples $\mathcal{D}_l$, unlabelled samples $\mathcal{D}_u$, encoders $E_1$, $E_2$
 \Statex \textit{Stage 1: cross-modal self-supervised pretraining (Section~\ref{sec:pretraining})}
@@ -131,7 +132,7 @@ The whole training procedure is summarized in Algorithm~\ref{alg:prosecco}: the 
   \EndIf
 \EndFor
 \State load the averaged weights
-\Statex \textit{Stage 3: class prototypes (Section~\ref{sec:inference})}
+\Statex \textit{End of stage 2: class prototypes (Section~\ref{sec:inference})}
 \For{$k = 1, \ldots, K$}
   \State $\mu_k \gets$ normalized mean of the normalized $z$ of the (non-augmented) labelled samples of class $k$
 \EndFor
@@ -142,8 +143,8 @@ The whole training procedure is summarized in Algorithm~\ref{alg:prosecco}: the 
 \subsection{Inference}
 \label{sec:inference}
 Since no classifier is learnt, the prediction is performed with a nearest class mean rule~\citep{mensink2013ncm,snell2017prototypical} in the joint embedding space. At the end of the training, a prototype $\mu_k$ is computed for each class $k$ as the normalized average of
-the normalized joint embeddings of the (non-augmented) labelled samples of that class, i.e., all the pairs of class $k$ in $\mathcal{D}_l$, obtained with the averaged weights (Section~\ref{sec:settings}), and stored with the model. A test pair $(x_1, x_2)$ is assigned to the class of the most similar prototype:
+the normalized joint embeddings of the (non-augmented) labelled samples of that class, i.e., all the samples of class $k$ in $\mathcal{D}_l$, obtained with the averaged weights (Section~\ref{sec:experiments}), and stored with the model. A test pair $(x_1, x_2)$ is assigned to the class of the most similar prototype:
 \begin{equation}
   \hat{y} = \arg\max_{k \in \{1, \ldots, K\}} \cos\big(\phi([E_1(x_1) \Vert E_2(x_2)]), \mu_k\big).
 \end{equation}
-Only the encoders $E_1$ and $E_2$, the fusion network $\phi$ and the prototypes are used at inference time: the projection heads $g_m$, the cross-modal heads $h_m$ and the modality-specific heads $\psi_m$ only serve the training objectives and are discarded. This rule has no additional parameter to learn, which is beneficial when only few labelled samples are available, and it directly exploits the geometrical manifold of the embedding space shaped by the contrastive objectives of both stages.
+When both modalities are available, only the encoders $E_1$ and $E_2$, the fusion network $\phi$ and the prototypes are used at inference time: the projection heads $g_m$ and the cross-modal heads $h_m$ only serve the training objectives and are discarded, while the modality-specific heads $\psi_m$ are kept to deal with a missing modality at inference time (Section~\ref{sec:missing}). This rule has no additional parameter to learn, which is beneficial when only few labelled samples are available, and it directly exploits the geometrical manifold of the embedding space shaped by the contrastive objectives of both stages.

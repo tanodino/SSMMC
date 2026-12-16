@@ -4,7 +4,7 @@ Labelling data is a time-consuming and costly task, and this issue is even more 
 satellites in remote sensing, so that multi-modal data are nowadays available in large amounts. Nevertheless, annotating such data generally requires domain experts, and only a few labelled multi-modal samples per class can be collected in many real-world applications. In this context, semi-supervised multi-modal classification, which
 jointly exploits a small set of labelled multi-modal samples and a large amount of unlabelled ones, represents a relevant yet challenging setting.
 
-In the mono-modal scenario, semi-supervised learning (SSL) methods were conceived to reduce as much as possible the
+In the single-modal scenario, semi-supervised learning (SSL) methods were conceived to reduce as much as possible the
 amount of labelled information required to train a classification model, by taking advantage of the unlabelled
 data~\citep{sohn2020fixmatch,zhang2021flexmatch}. More recently, several research works have investigated the
 connection between self-supervised and semi-supervised learning, showing that representations learnt without labels
@@ -14,18 +14,12 @@ then fine-tunes it in a semi-supervised fashion. Nevertheless, this connection r
 collections, which offer strong priors in low-data regimes~\citep{simeoni2025dinov3,gan2024finessl}, are mostly available for RGB images, and their transfer to non-standard modalities such as radar, depth or thermal imagery is not straightforward.
 
 With the aim to bridge self-supervised and semi-supervised learning in the multi-modal scenario, in this research work we introduce \method{} (Prototype-based Semi-supervised Cross-modal Contrastive learning), a new two-stage framework that explicitly exploits the cross-modal interaction in both stages. Firstly, \method{} pretrains one
-encoder per modality on the unlabelled samples via within-modality and cross-modal contrastive learning objectives, so that each
+encoder per modality on all the training samples, without using their labels, via within-modality and cross-modal contrastive learning objectives, so that each
 modality acts as a source of supervision for the other, without any external data. Secondly, the labelled samples are exploited via supervised contrastive losses on a joint embedding and on modality-specific embeddings, while the self-supervised objectives, including the cross-modal one, are still optimized on the unlabelled samples. Finally, rather than learning a classifier, \method{} performs the prediction by assigning each sample to the closest class
 prototype in the joint embedding space.
 
 In summary, our contributions are threefold: 
-\begin{itemize}
-\item[(i)] we introduce a new semi-supervised multi-modal framework that bridges self-supervised and semi-supervised learning by exploiting the cross-modal interaction both during the
-pretraining and during the fine-tuning; 
-\item[(ii)] we show that the pretraining stage, and in particular the cross-modal alignment, is a key component of the framework, and that the pretrained encoders also benefit existing semi-supervised approaches, while \method{} keeps the best average performance when all the methods start from the same encoders;
-\item[(iii)] we provide an extensive comparison with baseline and state-of-the-art semi-supervised approaches on three
+(i) we introduce a new semi-supervised multi-modal framework that bridges self-supervised and semi-supervised learning by exploiting the cross-modal interaction both during the
+pretraining and during the fine-tuning; (ii) we show that the pretraining stage, and in particular the cross-modal alignment, is a key component of the framework, and that the pretrained encoders also benefit existing semi-supervised approaches, while \method{} keeps the best average performance when all the methods start from the same encoders; (iii) we provide an extensive comparison with baseline and state-of-the-art semi-supervised approaches on three
 multi-modal benchmarks and three label budgets. \method{} achieves the best results in all the considered settings, with statistically significant improvements over the competing approaches.
-\end{itemize}
-The rest of the manuscript is organized as follows: related works are reviewed in Section~\ref{sec:related_work};
-Section~\ref{sec:method} introduces the proposed framework; the experimental assessment and the related results are
-reported and discussed in Section~\ref{sec:experiments}, Section~\ref{sec:limitations} discusses the limitations of our framework, while Section~\ref{sec:conclusion} draws the conclusions.
+%The rest of the manuscript is organized as follows: related works are reviewed in Section~\ref{sec:related_work}; Section~\ref{sec:method} introduces the proposed framework; the experimental assessment and the related results are reported and discussed in Section~\ref{sec:experiments}, Section~\ref{sec:limitations} discusses the limitations of our framework, while Section~\ref{sec:conclusion} draws the conclusions.

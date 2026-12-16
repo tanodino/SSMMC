@@ -29,7 +29,7 @@ from scipy.stats import wilcoxon
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "paper", "tables")
 N_SPLITS = 5
-DATASETS = [("SUNRGBD_STD", "SUN RGB-D"), ("EUROSAT_STD", "EuroSAT"), ("TRISTAR_STD", "TRISTAR")]
+DATASETS = [("SUNRGBD_STD", "SUN RGB-D"), ("EUROSAT_STD", "EuroSAT-MS-SAR"), ("TRISTAR_STD", "TRISTAR")]
 BUDGETS = [5, 25, 50]
 OURS = "OURS_V8_SUPCON"
 ALPHA = 0.05
@@ -50,7 +50,7 @@ MAIN_ROWS = [
     #   of its original paper; TCGM = from scratch (TCGM_V2 runs kept, not reported)
     ("Semi-supervised", "KDMvC_V3", "KDMvC"),
     ("Semi-supervised", "MSC_V5", "MSC"),
-    ("Ours", "OURS_V8_SUPCON", "Ours"),
+    ("Ours", "OURS_V8_SUPCON", "\\method"),   # author 2026-12-16: \method instead of Ours
 ]
 # initialization of each method's encoders, shown as a small symbol next to its name in the main table (author's choice
 # 2026-12-09, option 1): o = random (from scratch), * (bullet) = MAE encoders pretrained per modality on the unlabelled
@@ -64,7 +64,7 @@ MAIN_INIT = {"SF": "scratch", "FC": "scratch", "SF_MAE": "mae", "FC_MAE": "mae",
 ABL_BUDGET = 5
 # v8 plan (2026-11-30, folders to be agreed / trained; "--" until all 5 splits exist)
 ABL_ROWS = [
-    ("OURS_V8_SUPCON", "Full method"),
+    ("OURS_V8_SUPCON", "\\method"),   # author 2026-12-16
     ("V8_ABL_NO_PRETRAIN", "w/o pretraining (random init)"),
     ("V8_ABL_NO_CROSS", "w/o cross-modal loss $\\mathcal{L}_{con}^{cr}$ (both stages)"),   # L_3 renamed by the author 2026-12-12 (TMLR)
     ("V8_ABL_NO_FT_SSL", "w/o self-supervised loss in fine-tuning"),   # removed then restored 2026-12-11 (author)
@@ -225,10 +225,9 @@ def main_table(res):
          "\\begin{table}[t]", "\\centering",
          "\\caption{Weighted F1 (\\%, mean$\\pm$std over 5 splits) with 5, 25 and 50 labelled samples per class. "
          "Best in bold, second best underlined. Avg.: average F1 over the nine dataset/budget settings; Rank: "
-         "average rank over the same settings (lower is better), both computed for the "
-         f"{len(complete)} methods with complete results. $^\\dagger$: our method is significantly better "
+         "average rank over the same settings (lower is better). $^\\dagger$: our method is significantly better "
          "(one-sided Wilcoxon signed-rank test on the 45 paired split-level results, Holm correction, "
-         f"$\\alpha={ALPHA}$); tested only for methods with complete results. Initialization of the encoders: "
+         f"$\\alpha={ALPHA}$). Initialization of the encoders: "
          "$^{\\circ}$ random (from scratch), $^{\\bullet}$ MAE pretraining of each modality on the unlabelled "
          "training images.}",
          "\\label{tab:main}", "\\setlength{\\tabcolsep}{2.5pt}", "\\resizebox{\\textwidth}{!}{%",
@@ -372,7 +371,7 @@ def multimodal_table(res):
         if c is not None and len(done) == 2:
             txt += f" ({c[0] - max(x[0] for x in done):+.1f})"
         cells.append(txt)
-    L.append("Both modalities (ours) & " + " & ".join(cells) + " \\\\")
+    L.append("Both modalities (\\method) & " + " & ".join(cells) + " \\\\")
     L += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     return "\n".join(L) + "\n"
 
