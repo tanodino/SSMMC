@@ -225,9 +225,9 @@ def main_table(res):
          "\\begin{table}[t]", "\\centering",
          "\\caption{Weighted F1 (\\%, mean$\\pm$std over 5 splits) with 5, 25 and 50 labelled samples per class. "
          "Best in bold, second best underlined. Avg.: average F1 over the nine dataset/budget settings; Rank: "
-         "average rank over the same settings (lower is better). $^\\dagger$: our method is significantly better "
-         "(one-sided Wilcoxon signed-rank test on the 45 paired split-level results, Holm correction, "
-         f"$\\alpha={ALPHA}$). Initialization of the encoders: "
+         "average rank over the same settings (lower is better). $^\\dagger$: our method is better on all the 45 paired split-level results "
+         "(exploratory one-sided Wilcoxon signed-rank test, Holm correction, adjusted $p<0.05$; see "
+         "Section~\\ref{sec:results}). Initialization of the encoders: "
          "$^{\\circ}$ random (from scratch), $^{\\bullet}$ MAE pretraining of each modality on the unlabelled "
          "training images.}",
          "\\label{tab:main}", "\\setlength{\\tabcolsep}{2.5pt}", "\\resizebox{\\textwidth}{!}{%",
@@ -401,7 +401,8 @@ def init_table(res):
          "(\\textit{Method}) and when its encoders start from our cross-modal pretrained encoders (\\textit{Method + "
          "ours}), all the other settings being unchanged except, for \\textit{TCGM} (trained from scratch in "
          "Table~\\ref{tab:main}), the learning rate of the pretrained encoders ($5\\times10^{-6}$, as for the other "
-         "pretrained competitors). In brackets the difference with \\textit{Method} (on the same splits). Avg.: average "
+         "pretrained competitors). Only the initialization of the encoders is controlled: losses, augmentations, optimization "
+         "settings and inference rule remain those of each method. In brackets the difference with \\textit{Method} (on the same splits). Avg.: average "
          "over the three benchmarks. Best per column in bold. Differences and averages are computed before rounding.}",
          "\\label{tab:init}", "\\setlength{\\tabcolsep}{4pt}",
          "\\begin{tabular}{l" + "c" * len(DATASETS) + "|c}", "\\toprule",

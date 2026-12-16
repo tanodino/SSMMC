@@ -85,8 +85,8 @@ reads:
 where $P(i)$ is the set of the embeddings of the batch, other than $\hat{e}_i$, with the same class as $i$, and
 $\tau$ is a temperature. This loss is applied to the joint embedding, $\mathcal{L}_{SC}^{(z)}$, so that the pairs of
 the same class are grouped together in the joint space, and to each modality-specific embedding,
-$\mathcal{L}_{SC}^{(m)}$, with the aim to keep each encoder discriminative on its own and to prevent the joint
-embedding from relying on only one of the two modalities. Note that, in the modality-specific terms, positives and
+$\mathcal{L}_{SC}^{(m)}$, with the aim to keep each encoder discriminative on its own, so that both modalities provide discriminative
+information to the joint embedding (this does not guarantee that the joint prediction outperforms the best single modality in all the cases, see Section~\ref{sec:missing}). Note that, in the modality-specific terms, positives and
 negatives are taken within the same modality: the two modalities are not forced to be projected to the same
 location, the cross-modal alignment being already handled by $\mathcal{L}_{con}^{cr}$.
 
