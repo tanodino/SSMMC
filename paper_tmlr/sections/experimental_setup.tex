@@ -81,14 +81,17 @@ The second group includes semi-supervised approaches. Following the general prin
 \end{comment}
 \textit{FixMatch}~\citep{sohn2020fixmatch}, the reference pseudo-labelling strategy, with one WRN-28-2~\citep{zagoruyko2016wrn} per modality and trained from scratch as proposed in the original paper; \textit{Semi-ViT}~\citep{cai2022semivit}, which follows a three-stage pipeline (MAE pretraining, supervised fine-tuning, semi-supervised fine-tuning); \textit{Semi-SST}~\citep{zhao2025sst}, a self-training strategy with self-adaptive thresholding, starting from the MAE-initialized supervised model; \textit{TCGM}~\citep{sun2020tcgm}, an information-theoretic framework for semi-supervised multi-modality learning, trained from scratch as in the original paper; \textit{KDMvC}~\citep{wang2024kdmvc}, a knowledge distillation-driven semi-supervised multi-view classification approach, initialized with the MAE encoders, since the original method operates on pretrained features; \textit{MSC}~\citep{chen2025msc}, a semi-supervised multi-modal classification approach that learns from modal and strategic complementarities, initialized with the MAE encoders.
 
-For all the semi-supervised single-modal competitors, to extend them to the multi-modal setting, we conducted preliminary experiments using both SF (Score Fusion) and FC (Feature Concatenation). We chose the best performing strategy for each of them. More precisely, we adopted SF for \textit{FixMatch} and FC for both \textit{Semi-ViT} and \textit{Semi-SST}.
+
+To extend the single-modal semi-supervised competitors to the multi-modal setting, we adopt score fusion (SF) for \textit{FixMatch}, whose original WRN-28-2 backbone is instantiated once per modality, and feature concatenation (FC) for \textit{Semi-ViT} and \textit{Semi-SST}, which both start from a supervised model initialized with the MAE encoders: among the supervised baselines of Table~\ref{tab:main}, FC (MAE init) is the best performing one (57.2 vs.\ 54.9 average F1-Score for SF (MAE init)), thus providing the strongest starting point for these two approaches.
+
+%For all the semi-supervised single-modal competitors, to extend them to the multi-modal setting, we conducted preliminary experiments using both SF (Score Fusion) and FC (Feature Concatenation). We chose the best performing strategy for each of them. More precisely, we adopted SF for \textit{FixMatch} and FC for both \textit{Semi-ViT} and \textit{Semi-SST}.
 % Implementation provenance (author's request 2026-12-05; to be compacted by the author). Facts from the competitor
 % scripts: tcgm.py reuses the loss of the official TCGM code (20news only); msc.py and kdmvc_training*.py are
 % re-implementations from the papers (no public code, author); semivit_main.py / semisst_main.py are written for our
 % two-branch models following the papers; fixmatch_wrn_main.py follows the original recipe.
 Concerning the implementations, since no public code is available for \textit{KDMvC} and \textit{MSC}, we
 re-implemented both approaches following the details reported in the original papers. For \textit{TCGM}, the
-official implementation is only available for text data (20 Newsgroups); we reused its total correlation loss and
+official implementation is only available for text data; we reused its total correlation loss and
 adapted the rest of the pipeline (encoders, data loading and aggregator) to our image modalities. For
 \textit{Semi-ViT} and \textit{Semi-SST}, whose original implementations are designed for a single (RGB) modality, we
 implemented their training procedures for our two-branch architecture following the original papers, i.e., the EMA
