@@ -14,8 +14,8 @@ then fine-tunes it in a semi-supervised fashion. Nevertheless, this connection r
 collections, which offer strong priors in low-data regimes~\citep{simeoni2025dinov3,gan2024finessl}, are mostly available for RGB images, and their transfer to non-standard modalities such as radar, depth or thermal imagery is not straightforward.
 
 With the aim to bridge self-supervised and semi-supervised learning in the multi-modal scenario, in this research work we introduce \method{} (Prototype-based Semi-supervised Cross-modal Contrastive learning), a new two-stage framework that explicitly exploits the cross-modal interaction in both stages. Firstly, \method{} pretrains one
-encoder per modality on the unlabelled pairs via within-modality and cross-modal contrastive learning objectives, so that each
-modality acts as a source of supervision for the other, without any external data. Secondly, the labelled pairs are exploited via supervised contrastive losses on a joint embedding and on modality-specific embeddings, while the self-supervised objectives, including the cross-modal one, are still optimized on the unlabelled pairs. Finally, rather than learning a classifier, \method{} performs the prediction by assigning each sample to the closest class
+encoder per modality on the unlabelled samples via within-modality and cross-modal contrastive learning objectives, so that each
+modality acts as a source of supervision for the other, without any external data. Secondly, the labelled samples are exploited via supervised contrastive losses on a joint embedding and on modality-specific embeddings, while the self-supervised objectives, including the cross-modal one, are still optimized on the unlabelled samples. Finally, rather than learning a classifier, \method{} performs the prediction by assigning each sample to the closest class
 prototype in the joint embedding space.
 
 In summary, our contributions are threefold: 

@@ -13,8 +13,8 @@ F1-Score as evaluation metric; the macro F1-Score is reported in Appendix~\ref{a
 \section{Implementation Details of the Competing Approaches}
 \label{app:competitors}
 Table~\ref{tab:app_competitors} details the setting of each competing approach. All the approaches are trained for
-400 epochs with batches of 16 labelled pairs and the AdamW optimizer (Section~\ref{sec:competitors}); unless stated
-otherwise, the batches of unlabelled pairs contain 96 pairs, and an exponential moving average of the weights
+400 epochs with batches of 16 labelled samples and the AdamW optimizer (Section~\ref{sec:competitors}); unless stated
+otherwise, the batches of unlabelled samples contain 96 samples, and an exponential moving average of the weights
 (momentum 0.95, updated at each epoch from the 30th one) is used for evaluation, as for our framework.
 
 \begin{table}[h]
@@ -29,10 +29,10 @@ different); EMA: exponential moving average of the weights used for evaluation.}
 \toprule
 Method & Backbone, init. & lr & Method-specific setting \\
 \midrule
-SF / FC (scratch) & ViT-S, random & $10^{-4}$ & supervised, labelled pairs only; score fusion (SF) or feature concatenation (FC) \\
+SF / FC (scratch) & ViT-S, random & $10^{-4}$ & supervised, labelled samples only; score fusion (SF) or feature concatenation (FC) \\
 SF / FC (MAE init) & ViT-S, MAE & $5{\cdot}10^{-6}$\,/\,$10^{-4}$ & as above, starting from the MAE encoders (weight decay $10^{-4}$) \\
-FixMatch & WRN-28-2 per modality, random & $10^{-4}$ & score fusion; confidence threshold 0.95, unlabelled loss weight 1, $\mu = 7$ (112 unlabelled pairs per batch); EMA 0.999 per step \\
-Semi-ViT & ViT-S, MAE & $5{\cdot}10^{-6}$\,/\,$10^{-4}$ & starts from FC (MAE init); EMA teacher 0.999 per step; probabilistic pseudo mixup; confidence threshold 0.6, unlabelled loss weight 5, $\mu = 5$ (80 unlabelled pairs per batch) \\
+FixMatch & WRN-28-2 per modality, random & $10^{-4}$ & score fusion; confidence threshold 0.95, unlabelled loss weight 1, $\mu = 7$ (112 unlabelled samples per batch); EMA 0.999 per step \\
+Semi-ViT & ViT-S, MAE & $5{\cdot}10^{-6}$\,/\,$10^{-4}$ & starts from FC (MAE init); EMA teacher 0.999 per step; probabilistic pseudo mixup; confidence threshold 0.6, unlabelled loss weight 5, $\mu = 5$ (80 unlabelled samples per batch) \\
 Semi-SST & ViT-S, MAE & $5{\cdot}10^{-6}$\,/\,$10^{-4}$ & starts from FC (MAE init); 4 self-training cycles of 100 epochs; self-adaptive thresholds ($C = 0.5$, $S = 0.8$); EMA teacher 0.999 per step; unlabelled loss weight 5, $\mu = 5$ \\
 TCGM & ViT-S, random & $10^{-4}$ & total correlation loss weight 1; 10 supervised warm-up epochs \\
 KDMvC & ViT-S, MAE & $5{\cdot}10^{-6}$\,/\,$10^{-4}$ & contrastive temperature 0.4, confidence threshold 0.95, momentum of the class weighting 0.99; 10 supervised warm-up epochs \\
@@ -47,7 +47,7 @@ Table~\ref{tab:app_macro} reports the main comparison with the macro F1-Score: o
 results in all the nine settings, and the ranking of the approaches according to their average F1-Score is the same
 as with the weighted F1-Score, except for the last two positions (\textit{MSC} and \textit{SF} from scratch). Tables~\ref{tab:app_split_sunrgbd}, \ref{tab:app_split_eurosat}
 and~\ref{tab:app_split_tristar} report the per-split results of the main comparison, and
-Table~\ref{tab:app_split_5lab} the per-split results of the analyses performed with 5 labelled pairs per class.
+Table~\ref{tab:app_split_5lab} the per-split results of the analyses performed with 5 labelled samples per class.
 
 \input{tables/app_macro_f1}
 \input{tables/app_split_sunrgbd}
@@ -58,7 +58,7 @@ Table~\ref{tab:app_split_5lab} the per-split results of the analyses performed w
 \section{Inference Rule}
 \label{app:inference}
 Table~\ref{tab:app_inference} compares, on the fine-tuned joint embedding of our framework, the nearest class mean
-rule adopted by \method{} with a linear classifier trained on the labelled pairs and with $k$-NN. The three rules
+rule adopted by \method{} with a linear classifier trained on the labelled samples and with $k$-NN. The three rules
 provide almost identical predictions (at least 99.6\% of the test pairs) and the same F1-Score, which indicates that,
 after the supervised contrastive fine-tuning, the classes are well separated in the joint embedding space, and that
 the nearest class mean rule can be adopted without any loss of performance and without learning any additional
@@ -69,7 +69,7 @@ parameter.
 \section{Training Behaviour of MSC}
 \label{app:msc}
 Table~\ref{tab:app_msc} documents the degradation of \textit{MSC} discussed in Section~\ref{sec:results}: with 5
-labelled pairs per class, its test F1-Score reaches a maximum early in the training and then steadily decreases,
-while the training loss vanishes; the degradation is mitigated with 25 labelled pairs per class.
+labelled samples per class, its test F1-Score reaches a maximum early in the training and then steadily decreases,
+while the training loss vanishes; the degradation is mitigated with 25 labelled samples per class.
 
 \input{tables/app_msc}

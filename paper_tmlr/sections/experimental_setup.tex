@@ -35,12 +35,12 @@
 % ==========================================================================================================
 
 To evaluate our framework, \method{}, we designed an experimental evaluation considering three different
-multi-modal benchmarks and a large set of competing approaches coming from both the semi-supervised and the
+multi-modal benchmarks and competing approaches coming from both the semi-supervised and the
 multi-modal semi-supervised learning fields. Additionally, an ablation study of \method{} is proposed to analyze
 the interplay between its different components, and a set of analyses investigates i) the quality of the
 representations learnt by the cross-modal pretraining, ii) the behaviour of the competing approaches when they start
-from the same pretrained encoders as our framework and iii) the benefit of exploiting two modalities instead of
-one.
+from the same pretrained encoders as our framework, iii) the contribution of multi-modal data with respect to single modality scenarios 
+and iv) the potential of \method{} under a missing modality at inference time setting.
 
 \subsection{Datasets}
 \label{sec:datasets}
@@ -59,33 +59,18 @@ set.
 
 \subsection{Evaluation Protocol}
 \label{sec:protocol}
-Each dataset is split once into a training set (70\% of the pairs) and a test set (30\% of the pairs). From the
-training set, we randomly sample 5, 25 and 50 labelled pairs per class, while the remaining training pairs are
-used as unlabelled data (their labels are never accessed). The sampling of the labelled pairs is repeated five
-times, leading to five different splits per label budget, and all the methods are trained on exactly the same
-splits. We underline that no validation set is extracted: all the methods are run with fixed hyper-parameters
-(Section~\ref{sec:settings}) and the model obtained at the end of the training is evaluated on the test set, without
-any model selection on the test data. As evaluation metric we consider the weighted F1-Score, subsequently referred
-simply as F1-Score, and we report average and standard deviation over the five splits.
+Each dataset is split into a training set (70\% of the pairs) and a test set (30\% of the pairs). From the training set, we randomly sample 5, 25 and 50 labelled samples per class, while the remaining training pairs are used as unlabelled data (their labels are never accessed). The sampling of the labelled samples is repeated five times, leading to five different splits per label budget, and all the methods are trained on exactly the same splits. We underline that no validation set is extracted: all the methods are run with fixed hyper-parameters (Section~\ref{sec:settings}) and the model obtained at the end of the training is evaluated on the test set. As evaluation metric we consider the weighted F1-Score, subsequently referred simply as F1-Score, and we report average and standard deviation over the five splits.
 
 \subsection{Competing Methods}
 \label{sec:competitors}
-We compare \method{} with two groups of approaches. The first group includes supervised baselines trained on the
-labelled pairs only, with the same two-branch ViT backbone adopted by our framework: \textit{SF}, where each
-modality has its own classifier and the two predictions are combined via score fusion, and \textit{FC}, where the
-embeddings of the two modalities are concatenated before a common classifier. Both baselines are trained from
-scratch and, as a stronger reference, starting from encoders pretrained on each modality with a Masked
-Autoencoder (MAE)~\citep{he2022mae} on the same (unlabelled) training images.
+We compare \method{} with two groups of approaches. The first group includes supervised baselines trained on the labelled samples only, with the same two-branch ViT backbone adopted by our framework: \textit{SF}, where each modality has its own classifier and the two predictions are combined via score fusion, and \textit{FC} (Feature Concatenation), where the embeddings of the two modalities are concatenated before a common classifier. Both baselines are trained from scratch and, as a stronger reference, starting from encoders pretrained on each modality with a Masked
+Autoencoder (MAE)~\citep{he2022mae} on the same (unlabelled) training images as recently proposed in~\citep{cai2022semivit} for semi-supervised learning settings with Vision Transformers as backbone.
 
-The second group includes semi-supervised approaches. Following the general principle of evaluating each
-competitor in the setting proposed in its original paper, we consider:
+The second group includes semi-supervised approaches. Following the general principle of evaluating each competitor in the setting proposed in its original paper, we consider:
 \begin{itemize}
-  \item \textit{FixMatch}~\citep{sohn2020fixmatch}, the reference pseudo-labelling strategy, with one
-  WRN-28-2~\citep{zagoruyko2016wrn} per modality trained from scratch and score fusion;
-  \item \textit{Semi-ViT}~\citep{cai2022semivit}, which follows a three-stage pipeline (MAE pretraining, supervised
-  fine-tuning, semi-supervised fine-tuning); we report its FC variant, the best performing one in our experiments;
-  \item \textit{Semi-SST}~\citep{zhao2025sst}, a self-training strategy with self-adaptive thresholding, starting
-  from the MAE-initialized supervised FC model;
+  \item \textit{FixMatch}~\citep{sohn2020fixmatch}, the reference pseudo-labelling strategy, with one WRN-28-2~\citep{zagoruyko2016wrn} per modality and trained from scratch as proposed in the original paper; %and score fusion;
+  \item \textit{Semi-ViT}~\citep{cai2022semivit}, which follows a three-stage pipeline (MAE pretraining, supervised fine-tuning, semi-supervised fine-tuning); %we report its FC variant, the best performing one in our experiments;
+  \item \textit{Semi-SST}~\citep{zhao2025sst}, a self-training strategy with self-adaptive thresholding, starting from the MAE-initialized supervised model;
   \item \textit{TCGM}~\citep{sun2020tcgm}, an information-theoretic framework for semi-supervised multi-modality
   learning, trained from scratch as in the original paper;
   \item \textit{KDMvC}~\citep{wang2024kdmvc}, a knowledge distillation-driven semi-supervised multi-view
@@ -94,6 +79,7 @@ competitor in the setting proposed in its original paper, we consider:
   \item \textit{MSC}~\citep{chen2025msc}, a semi-supervised multi-modal classification approach that learns from
   modal and strategic complementarities, initialized with the MAE encoders.
 \end{itemize}
+For all the semi-supervised single modality competitors, to extend them to the multi-modal setting, we conducted preliminary experiments using both SF (Score Fusion) and FC (Feature Concatenation). We chose the best performing strategy for each of them. More precisely, we adopted SF for \textit{FixMatch} and FC for both \textit{Semi-ViT} and \textit{Semi-SST}.
 % Implementation provenance (author's request 2026-12-05; to be compacted by the author). Facts from the competitor
 % scripts: tcgm.py reuses the loss of the official TCGM code (20news only); msc.py and kdmvc_training*.py are
 % re-implementations from the papers (no public code, author); semivit_main.py / semisst_main.py are written for our
@@ -105,32 +91,16 @@ adapted the rest of the pipeline (encoders, data loading and aggregator) to our 
 \textit{Semi-ViT} and \textit{Semi-SST}, whose original implementations are designed for a single (RGB) modality, we
 implemented their training procedures for our two-branch architecture following the original papers, i.e., the EMA
 teacher with probabilistic pseudo mixup for \textit{Semi-ViT} and the self-training cycles with self-adaptive
-thresholds for \textit{Semi-SST}. Finally, \textit{FixMatch} follows the original algorithm (weak and strong augmentations, confidence-based pseudo-labels) with the WRN-28-2 backbone adopted in the original paper, whose architecture follows the reference implementations, applied to each modality with score fusion; in line with the principle of evaluating each competitor in its original setting, we keep this convolutional backbone instead of our ViT encoders.
+thresholds for \textit{Semi-SST}. Finally, \textit{FixMatch} follows the original algorithm (weak and strong augmentations, confidence-based pseudo-labels) with the WRN-28-2 backbone adopted in the original paper, whose architecture follows the reference implementations, applied to each modality with score fusion; in line with the principle of aligning each competitor as much as possible with its original setting, we keep this convolutional backbone instead of our ViT encoders.
 
 To set up a fair comparison, all the competitors except FixMatch adopt the same backbone architecture as our
 framework (Section~\ref{sec:settings}), and the MAE pretraining is performed with the same budget (1\,000 epochs) as
-our cross-modal pretraining. All the competitors share the same optimization setting: 400 training epochs, batches of 16 labelled pairs, and the AdamW optimizer, with a learning rate of $10^{-4}$ when the encoders are trained from scratch (supervised baselines from scratch, \textit{FixMatch} and \textit{TCGM}), and with a learning rate of $5\times10^{-6}$ for the pretrained encoders and of $10^{-4}$ for the other modules (weight decay $10^{-4}$) when they start from the MAE encoders. All the approaches are thus trained under the same conditions. Conversely, the method-specific hyper-parameters follow the original papers: confidence threshold 0.95, unlabelled loss weight 1 and unlabelled-to-labelled ratio $\mu = 7$ for \textit{FixMatch}; confidence threshold 0.6, unlabelled loss weight 5 and $\mu = 5$ for \textit{Semi-ViT}; four self-training cycles of 100 epochs with self-adaptive thresholds ($C = 0.5$, $S = 0.8$) for \textit{Semi-SST}; total correlation weight 1 for \textit{TCGM}; contrastive temperature 0.4 and confidence threshold 0.95 for \textit{KDMvC}; and the threshold of the consistent pseudo-label selection $\eta = 0.95$ for \textit{MSC}, whose pseudo-labelling threshold, not specified in the original paper, is also set to 0.95.
+our cross-modal pretraining. All the competitors share the same optimization setting: 400 training epochs, batches of 16 labelled samples, and the AdamW optimizer, with a learning rate of $10^{-4}$ when the encoders are trained from scratch (supervised baselines from scratch, \textit{FixMatch} and \textit{TCGM}), and with a learning rate of $5\times10^{-6}$ for the pretrained encoders and of $10^{-4}$ for the other modules (weight decay $10^{-4}$) when they start from the MAE encoders. All the approaches are thus trained under the same conditions. Conversely, the method-specific hyper-parameters follow the original papers: confidence threshold 0.95, unlabelled loss weight 1 and unlabelled-to-labelled ratio $\mu = 7$ for \textit{FixMatch}; confidence threshold 0.6, unlabelled loss weight 5 and $\mu = 5$ for \textit{Semi-ViT}; four self-training cycles of 100 epochs with self-adaptive thresholds ($C = 0.5$, $S = 0.8$) for \textit{Semi-SST}; total correlation weight 1 for \textit{TCGM}; contrastive temperature 0.4 and confidence threshold 0.95 for \textit{KDMvC}; and the threshold of the consistent pseudo-label selection $\eta = 0.95$ for \textit{MSC}, whose pseudo-labelling threshold, not specified in the original paper, is also set to 0.95.
 
 \subsection{Experimental Settings}
 \label{sec:settings}
-Each modality is processed by a ViT-S encoder (embedding size 384, 12 layers, 6 heads) with patches of size
-$8\times8$. The cross-modal pretraining is run for 1\,000 epochs with the AdamW optimizer, a peak learning rate of
-$1.5\times10^{-4}\times B/256$, where $B$ is the batch size (491, 1\,890 and 497 for SUN RGB-D, EuroSAT-MS-SAR
-and TRISTAR, respectively), a linear warm-up over the first 10\% of the training followed by a cosine decay, and a
-weight decay of 0.1. The temperatures of the within-modality and cross-modal contrastive losses are set to 0.2 and
-0.1, respectively. The fine-tuning stage lasts 400 epochs, with batches of 16 labelled pairs (each one in two augmented views, with the
-same augmentations as the pretraining) and 96 unlabelled pairs, and the AdamW optimizer with a learning rate of
-$5\times10^{-6}$ for the pretrained modules (encoders, projection and cross-modal heads) and of $5\times10^{-5}$ for
-the newly introduced ones ($\phi$, $\psi_1$, $\psi_2$), and a weight decay of $10^{-4}$. The fusion network $\phi$
-is a two-layer MLP ($768 \rightarrow 384 \rightarrow 128$, ReLU), the heads $\psi_m$ are linear
-($384 \rightarrow 128$), the temperature of the supervised contrastive losses is $\tau = 0.1$, and the weights of
-the modality-specific and of the self-supervised terms are $\beta = 0.5$ and $\lambda = 0.1$, respectively. An
-exponential moving average of all the model weights, $\bar{\theta} \leftarrow 0.95\,\bar{\theta} + 0.05\,\theta$,
-is updated at the end of each epoch from the 30th one (where it is initialized with the current weights $\theta$); it
-is only used for evaluation, i.e., it does not intervene in the training, differently from the teacher models of
-\textit{Semi-ViT} or \textit{Semi-SST}, and the final averaged weights are used to compute the class prototypes and to
-classify the test pairs. Gradients are clipped to a norm of 1. Since no validation set is available in the considered low-label setting, these hyper-parameters were set empirically on the basis of our previous experience, and they are shared across all the benchmarks and label budgets, without any benchmark-specific tuning.
+Each modality is processed by a ViT-S encoder (embedding size 384, 12 layers, 6 heads) with patches of size $8\times8$. The cross-modal pretraining is run for 1\,000 epochs with the AdamW optimizer, a peak learning rate of $1.5\times10^{-4}\times B/256$, where $B$ is the batch size (491, 1\,890 and 497 for SUN RGB-D, EuroSAT-MS-SAR and TRISTAR, respectively), a linear warm-up over the first 10\% of the training followed by a cosine decay, and a weight decay of 0.1. The temperatures of the within-modality and cross-modal contrastive losses are set to 0.2 and 0.1, respectively. The fine-tuning stage lasts 400 epochs, with batches of 16 labelled samples (each one in two augmented views, with the same augmentations as the pretraining) and 96 unlabelled samples, and the AdamW optimizer with a learning rate of
+$5\times10^{-6}$ for the pretrained modules (encoders, projection and cross-modal heads) and of $5\times10^{-5}$ for the newly introduced ones ($\phi$, $\psi_1$, $\psi_2$), and a weight decay of $10^{-4}$. The fusion network $\phi$ is a two-layer MLP ($768 \rightarrow 384 \rightarrow 128$, ReLU), the heads $\psi_m$ are linear ($384 \rightarrow 128$), the temperature of the supervised contrastive losses is $\tau = 0.1$, and the weights of the modality-specific and of the self-supervised terms are $\beta = 0.5$ and $\lambda = 0.1$, respectively. An exponential moving average of all the model weights, $\bar{\theta} \leftarrow 0.95\,\bar{\theta} + 0.05\,\theta$,
+is updated at the end of each epoch from the 30th one (where it is initialized with the current weights $\theta$); it is only used for evaluation, i.e., it does not intervene in the training, differently from the teacher models of \textit{Semi-ViT} or \textit{Semi-SST}, and the final averaged weights are used to compute the class prototypes and to classify the test pairs. Gradients are clipped to a norm of 1. %Since no validation set is available in the considered low-label setting, these hyper-parameters were set empirically on the basis of our previous experience, and they are shared across all the benchmarks and label budgets, without any benchmark-specific tuning.
 
-Experiments are carried out on a workstation equipped with NVIDIA RTX 3090 GPUs and on the Jean Zay
-supercomputer (NVIDIA V100 32\,GB GPUs). All the methods require only
-one GPU for training. \todo{code availability sentence (anonymized repository for the review)}
+Experiments are carried out on a workstation equipped with NVIDIA RTX 3090 GPUs and on the Jean Zay supercomputer (NVIDIA V100 32\,GB GPUs). All the methods require only one GPU for training. %\todo{code availability sentence (anonymized repository for the review)}

@@ -105,12 +105,12 @@ def per_split_tables():
     res = load("f1_weighted")
     for ds, name in m.DATASETS:
         L = ["\\begin{table}[h]", "\\centering",
-             f"\\caption{{Per-split weighted F1 (\\%) on {name}, for each label budget (5, 25 and 50 labelled pairs "
+             f"\\caption{{Per-split weighted F1 (\\%) on {name}, for each label budget (5, 25 and 50 labelled samples "
              "per class) and each of the five splits; same runs as Table~\\ref{tab:main}.}",
              f"\\label{{tab:app_split_{ds.split('_')[0].lower()}}}", "\\setlength{\\tabcolsep}{2pt}",
              "\\resizebox{\\textwidth}{!}{%",
              "\\begin{tabular}{l" + "ccccc" * len(m.BUDGETS) + "}", "\\toprule",
-             " & " + " & ".join(f"\\multicolumn{{5}}{{c}}{{{p} labelled pairs}}" for p in m.BUDGETS) + " \\\\",
+             " & " + " & ".join(f"\\multicolumn{{5}}{{c}}{{{p} labelled samples}}" for p in m.BUDGETS) + " \\\\",
              " ".join(f"\\cmidrule(lr){{{2 + 5 * k}-{6 + 5 * k}}}" for k in range(len(m.BUDGETS))),
              "Method & " + " & ".join(str(r) for _ in m.BUDGETS for r in range(m.N_SPLITS)) + " \\\\", "\\midrule"]
         for _, folder, mname in m.MAIN_ROWS:
@@ -129,7 +129,7 @@ def per_split_tables():
     mono = [(f"V8_MONO_{x}", f"Mono-modal, {m.MOD_NAMES[x]}") for ds, _ in m.DATASETS for x in m.MODALITIES[ds]]
     groups.append(("Mono-modal counterparts (Table~\\ref{tab:multimodal})", mono))
     L = ["\\begin{table}[h]", "\\centering",
-         f"\\caption{{Per-split weighted F1 (\\%) of the analyses with {p} labelled pairs per class: ablation "
+         f"\\caption{{Per-split weighted F1 (\\%) of the analyses with {p} labelled samples per class: ablation "
          "variants, competing approaches as in Table~\\ref{tab:main} and starting from our pretrained encoders, and mono-modal counterparts "
          "(each mono-modal model only exists on the benchmark of its modality).}",
          "\\label{tab:app_split_5lab}", "\\setlength{\\tabcolsep}{2pt}", "\\resizebox{\\textwidth}{!}{%",
@@ -168,9 +168,9 @@ def inference_table():
             sup = "$^{%d}$" % len(runs) if len(runs) < m.N_SPLITS else ""
             cells[key].append("%.1f%s" % (np.mean(f1), sup) + ("" if key == "ncm" else " (%.1f)" % np.mean(agree)))
     L = ["\\begin{table}[h]", "\\centering",
-         "\\caption{Inference rule on the fine-tuned joint embedding $z$ of our framework, 5 labelled pairs per class: "
+         "\\caption{Inference rule on the fine-tuned joint embedding $z$ of our framework, 5 labelled samples per class: "
          "weighted F1 (\\%, mean over the splits) of the nearest class mean rule, of a linear classifier (logistic "
-         "regression, fixed regularization $C=1$) trained on the labelled pairs, and of $k$-NN; in brackets the "
+         "regression, fixed regularization $C=1$) trained on the labelled samples, and of $k$-NN; in brackets the "
          "percentage of test pairs on which the prediction is identical to the one of the nearest class mean rule. "
          "A superscript gives the number of splits when fewer than 5 are available.}",
          "\\label{tab:app_inference}", "\\small",

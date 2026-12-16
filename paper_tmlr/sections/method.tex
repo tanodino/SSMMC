@@ -8,32 +8,32 @@
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/framework_v8.pdf}
-  \caption{General overview of \method{}. (a) Self-supervised pretraining on unlabelled pairs: each modality is
+  \caption{General overview of \method{}. (a) Self-supervised pretraining on unlabelled samples: each modality is
   processed by its own ViT encoder $E_m$, and the encoders are trained with two within-modality contrastive losses
   ($\mathcal{L}_{con}^{m}$, heads $g_m$ with $m \in \{1,2\}$) and a cross-modal contrastive loss ($\mathcal{L}_{con}^{cr}$, heads $h_m$ with $m \in \{1,2\}$).
-  (b) Semi-supervised fine-tuning: the final CLS tokens $c_1$ and $c_2$ of the labelled pairs (two augmented views
+  (b) Semi-supervised fine-tuning: the final CLS tokens $c_1$ and $c_2$ of the labelled samples (two augmented views
   per pair) are mapped to a joint embedding $z=\phi([c_1 \Vert c_2])$ and to two modality-specific embeddings
   $p_m=\psi_m(c_m)$ with $m \in \{1,2\}$, on which supervised contrastive losses are optimized, while the self-supervised losses of (a)
-  are still optimized on the unlabelled pairs. (c) Inference: a test pair is assigned to the class whose prototype
-  (mean joint embedding of the labelled pairs of that class) is the most similar to its joint embedding $z$. Only
+  are still optimized on the unlabelled samples. (c) Inference: a test pair is assigned to the class whose prototype
+  (mean joint embedding of the labelled samples of that class) is the most similar to its joint embedding $z$. Only
   $E_1$, $E_2$, $\phi$ and the class prototypes are kept at inference time.}
   \label{fig:framework}
 \end{figure}
 
 The proposed framework, named \method{} (\textit{Pro}totype-based \textit{Se}mi-supervised \textit{C}ross-modal
-\textit{Co}ntrastive learning) and depicted in Figure~\ref{fig:framework}, consists of two independent branches, one for each modality, which are first pretrained on the unlabelled data with a combination of within-modality and cross-modal
-contrastive objectives (Figure~\ref{fig:framework}(a)) and then fine-tuned on both labelled and unlabelled data
+\textit{Co}ntrastive learning) is depicted in Figure~\ref{fig:framework}. It consists of two independent branches, one for each modality, which are first pretrained on the unlabelled data with a combination of within-modality and cross-modal
+contrastive learning objectives (Figure~\ref{fig:framework}(a)) and then fine-tuned on both labelled and unlabelled data
 (Figure~\ref{fig:framework}(b)). %Differently from the standard practice that stacks a classifier trained with the cross-entropy loss on top of the pretrained encoders, \method{} keeps the whole training procedure in the distance-based setting of the pretraining: 
-The labelled pairs are exploited, during the fine-tuning, via supervised contrastive
+The labelled samples are exploited, during the fine-tuning, via supervised contrastive
 losses~\citep{khosla2020supcon}, and the prediction is performed via a nearest class mean rule in the learnt joint
 embedding space (Figure~\ref{fig:framework}(c)).
 
 \subsection{Notation and Definitions}
 \label{sec:notation}
 We consider two modalities $M_1$ and $M_2$ observed on the same samples. Let $\mathcal{D}_l := \{(x_1^{(i)}, x_2^{(i)},
-y^{(i)})\}_{i=1}^{N_l}$ be the set of labelled pairs, where $x_m^{(i)}$ is the image of the $i$-th sample in modality
+y^{(i)})\}_{i=1}^{N_l}$ be the set of labelled samples, where $x_m^{(i)}$ is the image of the $i$-th sample in modality
 $M_m$ and $y^{(i)} \in \{1, \ldots, K\}$ its class, and $\mathcal{D}_u := \{(x_1^{(j)}, x_2^{(j)})\}_{j=1}^{N_u}$ the
-set of unlabelled pairs, with $N_l \ll N_u$. Each modality $M_m$ is processed by its own Vision Transformer
+set of unlabelled samples, with $N_l \ll N_u$. Each modality $M_m$ is processed by its own Vision Transformer
 (ViT)~\citep{dosovitskiy2021vit} encoder $E_m$, and we denote by $c_m = E_m(x_m) \in \mathbb{R}^{d}$ the final CLS
 token of the encoder. The goal is to learn, from $\mathcal{D}_l \cup \mathcal{D}_u$, a classifier that predicts the
 class of a new pair $(x_1, x_2)$.
@@ -44,8 +44,7 @@ In the first stage, the two encoders are pretrained on the images of all the tra
 label. For each pair, two augmented views are generated for each modality. The first two terms of the pretraining
 objective are within-modality contrastive losses, in the spirit of SimCLR~\citep{chen2020simclr}: the CLS tokens of
 the two views of modality $M_m$ are mapped by a projection head $g_m$ and the NT-Xent loss $\ell$ %with temperature $\tau_{intra}$ 
-is applied, so that the two views of the same image are close while the views of different images are
-pushed apart:
+is applied, so that the two views of the same image are close while the views of different images are pushed apart:
 \begin{equation}
   \mathcal{L}_{con}^m = \ell\big(g_m(c_m^{a}), g_m(c_m^{b})
   %;\tau_{intra}
@@ -77,7 +76,7 @@ and $\psi_2$ that map each CLS token to a modality-specific embedding $p_m = \ps
 The first term of the fine-tuning objective is directly related to the downstream classification task. Instead of a
 classifier trained with the cross-entropy loss, we adopt the supervised contrastive loss~\citep{khosla2020supcon},
 which is consistent with the contrastive objectives used to pretrain the encoders. Given a batch of $B$ labelled
-pairs, each one seen in two augmented views, and the normalized embeddings $\{\hat{e}_i\}_{i=1}^{2B}$, the loss
+samples, each one seen in two augmented views, and the normalized embeddings $\{\hat{e}_i\}_{i=1}^{2B}$, the loss
 reads:
 \begin{equation}
   \mathcal{L}_{SC}(\{\hat{e}_i\}) = -\frac{1}{2B} \sum_{i=1}^{2B} \frac{1}{|P(i)|} \sum_{p \in P(i)}
@@ -94,7 +93,7 @@ location, the cross-modal alignment being already handled by $\mathcal{L}_{con}^
 The second term preserves the structure learnt during the pretraining: the self-supervised loss %$\mathcal{L}_1$, $\mathcal{L}_2$ and $\mathcal{L}_3$, 
 $\mathcal{L}_{pre}$
 with the heads $g_m$ and $h_m$ inherited from the first stage, is still
-optimized on the unlabelled pairs. The overall fine-tuning loss is defined as:
+optimized on the unlabelled samples. The overall fine-tuning loss is defined as:
 \begin{equation}
   \mathcal{L}_{ft} = \mathcal{L}_{SC}^{(z)} + \beta\,\big(\mathcal{L}_{SC}^{(1)} + \mathcal{L}_{SC}^{(2)}\big) +
   \lambda\,%\big(
@@ -102,7 +101,7 @@ optimized on the unlabelled pairs. The overall fine-tuning loss is defined as:
   ,
   %\lambda\,\big(\mathcal{L}_1 + \mathcal{L}_2 + \mathcal{L}_3\big),
 \end{equation}
-where the supervised terms are computed on the labelled pairs and the self-supervised ones on the unlabelled pairs,
+where the supervised terms are computed on the labelled samples and the self-supervised ones on the unlabelled samples,
 and $\beta$ and $\lambda$ weight the modality-specific and the self-supervised terms, respectively.
 The whole training procedure is summarized in Algorithm~\ref{alg:prosecco}: the cross-modal pretraining (lines 1--7), the semi-supervised fine-tuning (lines 8--19) and the computation of the class prototypes (lines 20--23).
 
@@ -110,7 +109,7 @@ The whole training procedure is summarized in Algorithm~\ref{alg:prosecco}: the 
 \caption{Training procedure of \method{}.}
 \label{alg:prosecco}
 \begin{algorithmic}[1]
-\Require labelled pairs $\mathcal{D}_l$, unlabelled pairs $\mathcal{D}_u$, encoders $E_1$, $E_2$
+\Require labelled samples $\mathcal{D}_l$, unlabelled samples $\mathcal{D}_u$, encoders $E_1$, $E_2$
 \Statex \textit{Stage 1: cross-modal self-supervised pretraining (Section~\ref{sec:pretraining})}
 \For{each of the 1\,000 epochs}
   \For{each batch of pairs $(x_1, x_2)$ from $\mathcal{D}_l \cup \mathcal{D}_u$ (labels not used)}
@@ -122,8 +121,8 @@ The whole training procedure is summarized in Algorithm~\ref{alg:prosecco}: the 
 \Statex \textit{Stage 2: semi-supervised fine-tuning (Section~\ref{sec:finetuning})}
 \State initialize $\phi$, $\psi_1$ and $\psi_2$
 \For{each epoch $e = 1, \ldots, 400$}
-  \For{each batch of 96 unlabelled pairs from $\mathcal{D}_u$}
-    \State sample 16 labelled pairs from $\mathcal{D}_l$, each one in two augmented views
+  \For{each batch of 96 unlabelled samples from $\mathcal{D}_u$}
+    \State sample 16 labelled samples from $\mathcal{D}_l$, each one in two augmented views
     \State $\mathcal{L}_{ft} \gets \mathcal{L}_{SC}^{(z)} + \beta\,(\mathcal{L}_{SC}^{(1)} + \mathcal{L}_{SC}^{(2)}) + \lambda\,\mathcal{L}_{pre}$
     \State update all the parameters with AdamW (gradient norm clipped to 1)
   \EndFor
@@ -134,7 +133,7 @@ The whole training procedure is summarized in Algorithm~\ref{alg:prosecco}: the 
 \State load the averaged weights
 \Statex \textit{Stage 3: class prototypes (Section~\ref{sec:inference})}
 \For{$k = 1, \ldots, K$}
-  \State $\mu_k \gets$ normalized mean of the normalized $z$ of the (non-augmented) labelled pairs of class $k$
+  \State $\mu_k \gets$ normalized mean of the normalized $z$ of the (non-augmented) labelled samples of class $k$
 \EndFor
 \State \Return $E_1$, $E_2$, $\phi$ and $\{\mu_k\}_{k=1}^{K}$
 \end{algorithmic}
@@ -142,14 +141,9 @@ The whole training procedure is summarized in Algorithm~\ref{alg:prosecco}: the 
 
 \subsection{Inference}
 \label{sec:inference}
-Since no classifier is learnt, the prediction is performed with a nearest class mean rule~\citep{mensink2013ncm,snell2017prototypical} in the joint embedding
-space. At the end of the training, a prototype $\mu_k$ is computed for each class $k$ as the normalized average of
-the normalized joint embeddings of the (non-augmented) labelled pairs of that class, i.e., all the pairs of class $k$ in $\mathcal{D}_l$, obtained with the averaged weights (Section~\ref{sec:settings}), and stored with the model. A
-test pair $(x_1, x_2)$ is assigned to the class of the most similar prototype:
+Since no classifier is learnt, the prediction is performed with a nearest class mean rule~\citep{mensink2013ncm,snell2017prototypical} in the joint embedding space. At the end of the training, a prototype $\mu_k$ is computed for each class $k$ as the normalized average of
+the normalized joint embeddings of the (non-augmented) labelled samples of that class, i.e., all the pairs of class $k$ in $\mathcal{D}_l$, obtained with the averaged weights (Section~\ref{sec:settings}), and stored with the model. A test pair $(x_1, x_2)$ is assigned to the class of the most similar prototype:
 \begin{equation}
   \hat{y} = \arg\max_{k \in \{1, \ldots, K\}} \cos\big(\phi([E_1(x_1) \Vert E_2(x_2)]), \mu_k\big).
 \end{equation}
-Only the encoders $E_1$ and $E_2$, the fusion network $\phi$ and the prototypes are used at inference time: the
-projection heads $g_m$, the cross-modal heads $h_m$ and the modality-specific heads $\psi_m$ only serve the training
-objectives and are discarded. This rule has no additional parameter to learn, which is beneficial when only few labelled pairs are available, and
-it directly exploits the geometry of the embedding space shaped by the contrastive objectives of both stages.
+Only the encoders $E_1$ and $E_2$, the fusion network $\phi$ and the prototypes are used at inference time: the projection heads $g_m$, the cross-modal heads $h_m$ and the modality-specific heads $\psi_m$ only serve the training objectives and are discarded. This rule has no additional parameter to learn, which is beneficial when only few labelled samples are available, and it directly exploits the geometrical manifold of the embedding space shaped by the contrastive objectives of both stages.
