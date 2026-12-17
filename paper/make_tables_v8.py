@@ -228,7 +228,7 @@ def main_table(res):
          "average rank over the same settings (lower is better). $^\\dagger$: our method is better on all the 45 paired split-level results "
          "(exploratory one-sided Wilcoxon signed-rank test, Holm correction, adjusted $p<0.05$; see "
          "Section~\\ref{sec:results}). Initialization of the encoders: "
-         "$^{\\circ}$ random (from scratch), $^{\\bullet}$ MAE pretraining of each modality on the unlabelled "
+         "$^{\\circ}$ from scratch, $^{\\bullet}$ MAE pretraining of each modality on the unlabelled "
          "training images.}",
          "\\label{tab:main}", "\\setlength{\\tabcolsep}{2.5pt}", "\\resizebox{\\textwidth}{!}{%",
          "\\begin{tabular}{l" + "ccc" * len(DATASETS) + "|cc}", "\\toprule",
@@ -482,7 +482,7 @@ def missing_table(res):
          "with both modalities (Both, as in Table~\\ref{tab:main}). Single-modal counterpart: our framework trained on "
          "that modality only (Table~\\ref{tab:multimodal}); score-fusion baselines (SF, FixMatch) and \\textit{TCGM}: "
          "prediction of the classifier of the available modality; \\method{}: nearest class mean in the per-modality "
-         "space $p_m$. Initialization of the encoders as in Table~\\ref{tab:main}: $^{\\circ}$ random, $^{\\bullet}$ "
+         "space $p_m$. Initialization of the encoders as in Table~\\ref{tab:main}: $^{\\circ}$ from scratch, $^{\\bullet}$ "
          "MAE. Bold: best result with one modality.}",
          "\\label{tab:missing}", "\\setlength{\\tabcolsep}{2.5pt}", "\\resizebox{\\linewidth}{!}{%",
          "\\begin{tabular}{l" + "ccc" * len(DATASETS) + "}", "\\toprule",
