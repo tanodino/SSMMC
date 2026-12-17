@@ -16,7 +16,7 @@
   $p_m=\psi_m(c_m)$ with $m \in \{1,2\}$, on which supervised contrastive losses are optimized, while the self-supervised losses of (a)
   are still optimized on the unlabelled samples. (c) Inference: a test pair is assigned to the class whose prototype
   (mean joint embedding of the labelled samples of that class) is the most similar to its joint embedding $z$. Only
-  $E_1$, $E_2$, $\phi$ and the class prototypes are used at inference time (the heads $\psi_m$ are also kept to deal with a missing modality, Section~\ref{sec:missing}).}
+  $E_1$, $E_2$, $\phi$ and the class prototypes are used at inference time (the heads $\psi_m$ are also kept to deal with a missing modality, Section~\ref{sec:missing}). Solid lines: samples used with their labels; dashed lines: samples used without labels.}
   \label{fig:framework}
 \end{figure}
 
@@ -112,8 +112,8 @@ The whole training procedure is summarized in Algorithm~\ref{alg:prosecco}: the 
 \begin{algorithmic}[1]
 \Require labelled samples $\mathcal{D}_l$, unlabelled samples $\mathcal{D}_u$, encoders $E_1$, $E_2$
 \Statex \textit{Stage 1: cross-modal self-supervised pretraining (Section~\ref{sec:pretraining})}
-\For{each of the 1\,000 epochs}
-  \For{each batch of pairs $(x_1, x_2)$ from $\mathcal{D}_l \cup \mathcal{D}_u$ (labels not used)}
+\For{each of the $E_{pre}$ epochs}
+  \For{each batch of $B_p$ pairs $(x_1, x_2)$ from $\mathcal{D}_l \cup \mathcal{D}_u$ (labels not used)}
     \State generate two augmented views of $x_1$ and of $x_2$
     \State $\mathcal{L}_{pre} \gets \mathcal{L}_{con}^{1} + \mathcal{L}_{con}^{2} + \mathcal{L}_{con}^{cr}$
     \State update $E_m$, $g_m$ and $h_m$ ($m \in \{1, 2\}$) with AdamW
@@ -121,14 +121,14 @@ The whole training procedure is summarized in Algorithm~\ref{alg:prosecco}: the 
 \EndFor
 \Statex \textit{Stage 2: semi-supervised fine-tuning (Section~\ref{sec:finetuning})}
 \State initialize $\phi$, $\psi_1$ and $\psi_2$
-\For{each epoch $e = 1, \ldots, 400$}
-  \For{each batch of 96 unlabelled samples from $\mathcal{D}_u$}
-    \State sample 16 labelled samples from $\mathcal{D}_l$, each one in two augmented views
+\For{each epoch $e = 1, \ldots, E_{ft}$}
+  \For{each batch of $B_u$ unlabelled samples from $\mathcal{D}_u$}
+    \State sample $B_l$ labelled samples from $\mathcal{D}_l$, each one in two augmented views
     \State $\mathcal{L}_{ft} \gets \mathcal{L}_{SC}^{(z)} + \beta\,(\mathcal{L}_{SC}^{(1)} + \mathcal{L}_{SC}^{(2)}) + \lambda\,\mathcal{L}_{pre}$
-    \State update all the parameters with AdamW (gradient norm clipped to 1)
+    \State update all the parameters with AdamW
   \EndFor
-  \If{$e \geq 30$}
-    \State update the exponential moving average of the weights (momentum 0.95)
+  \If{$e \geq e_0$}
+    \State update the exponential moving average of the weights
   \EndIf
 \EndFor
 \State load the averaged weights
@@ -136,7 +136,7 @@ The whole training procedure is summarized in Algorithm~\ref{alg:prosecco}: the 
 \For{$k = 1, \ldots, K$}
   \State $\mu_k \gets$ normalized mean of the normalized $z$ of the (non-augmented) labelled samples of class $k$
 \EndFor
-\State \Return $E_1$, $E_2$, $\phi$ and $\{\mu_k\}_{k=1}^{K}$
+\State \Return $E_1$, $E_2$, $\phi$, $\{\mu_k\}_{k=1}^{K}$ (and $\psi_1$, $\psi_2$ for a missing modality, Section~\ref{sec:missing})
 \end{algorithmic}
 \end{algorithm}
 

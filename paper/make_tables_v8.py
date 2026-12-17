@@ -65,11 +65,11 @@ ABL_BUDGET = 5
 # v8 plan (2026-11-30, folders to be agreed / trained; "--" until all 5 splits exist)
 ABL_ROWS = [
     ("OURS_V8_SUPCON", "\\method"),   # author 2026-12-16
-    ("V8_ABL_NO_PRETRAIN", "w/o pretraining (random init)"),
-    ("V8_ABL_NO_CROSS", "w/o cross-modal loss $\\mathcal{L}_{con}^{cr}$ (both stages)"),   # L_3 renamed by the author 2026-12-12 (TMLR)
+    ("V8_ABL_NO_PRETRAIN", "w/o pretraining"),
+    ("V8_ABL_NO_CROSS", "w/o cross-modal loss"),   # L_3 renamed by the author 2026-12-12 (TMLR)
     ("V8_ABL_NO_FT_SSL", "w/o self-supervised loss in fine-tuning"),   # removed then restored 2026-12-11 (author)
-    ("V8_ABL_NO_MOD_SUPCON", "w/o per-modality SupCon ($\\beta=0$)"),
-    ("V8_ABL_CE_LINEAR_AUG", "linear classifier with CE (w/o SupCon and prototypes)"),   # 2026-12-16 (author, option a): linear classifier on z + CE, no SupCon / psi_m, labelled samples in 2 augmented views as ProSeCCo (V8_ABL_CE_LINEAR = no augmentation: run, not shown)
+    ("V8_ABL_NO_MOD_SUPCON", "w/o per-modality SupCon"),
+    ("V8_ABL_CE_LINEAR_AUG", "linear classifier with CE"),   # 2026-12-16 (author, option a): linear classifier on z + CE, no SupCon / psi_m, labelled samples in 2 augmented views as ProSeCCo (V8_ABL_CE_LINEAR = no augmentation: run, not shown)
 ]   # 4 variants agreed with the author 2026-11-30 + the CE variant (2026-12-15)
 
 
@@ -257,7 +257,7 @@ def ablation_table(res):
          "Avg.: average over the three benchmarks. Differences and averages are computed before rounding.}",
          "\\label{tab:ablation}", "\\setlength{\\tabcolsep}{4pt}",
          # first column wraps (2026-12-16: the CE row made the table 53 pt wider than the text width)
-         "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{4.9cm}" + "c" * len(DATASETS) + "|c}", "\\toprule",
+         "\\begin{tabular}{l" + "c" * len(DATASETS) + "|c}"   # short variant names (2026-12-17), one line each, "\\toprule",
          "Variant & " + " & ".join(name for _, name in DATASETS) + " & Avg. \\\\", "\\midrule"]
     def avg(folder):
         """(mean over the benchmarks, mean same-split difference with the full method, partial?) or None when a
