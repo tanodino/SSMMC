@@ -112,7 +112,7 @@ The whole training procedure is summarized in Algorithm~\ref{alg:prosecco}: the 
 \begin{algorithmic}[1]
 \Require labelled samples $\mathcal{D}_l$, unlabelled samples $\mathcal{D}_u$, encoders $E_1$, $E_2$
 \Statex \textit{Stage 1: cross-modal self-supervised pretraining (Section~\ref{sec:pretraining})}
-\For{each of the $E_{pre}$ epochs}
+\For{each of the $\mathit{epoch}_{pre}$ epochs}
   \For{each batch of $B_p$ pairs $(x_1, x_2)$ from $\mathcal{D}_l \cup \mathcal{D}_u$ (labels not used)}
     \State generate two augmented views of $x_1$ and of $x_2$
     \State $\mathcal{L}_{pre} \gets \mathcal{L}_{con}^{1} + \mathcal{L}_{con}^{2} + \mathcal{L}_{con}^{cr}$
@@ -121,7 +121,7 @@ The whole training procedure is summarized in Algorithm~\ref{alg:prosecco}: the 
 \EndFor
 \Statex \textit{Stage 2: semi-supervised fine-tuning (Section~\ref{sec:finetuning})}
 \State initialize $\phi$, $\psi_1$ and $\psi_2$
-\For{each epoch $e = 1, \ldots, E_{ft}$}
+\For{each epoch $e = 1, \ldots, \mathit{epoch}_{ft}$}
   \For{each batch of $B_u$ unlabelled samples from $\mathcal{D}_u$}
     \State sample $B_l$ labelled samples from $\mathcal{D}_l$, each one in two augmented views
     \State $\mathcal{L}_{ft} \gets \mathcal{L}_{SC}^{(z)} + \beta\,(\mathcal{L}_{SC}^{(1)} + \mathcal{L}_{SC}^{(2)}) + \lambda\,\mathcal{L}_{pre}$
@@ -136,7 +136,7 @@ The whole training procedure is summarized in Algorithm~\ref{alg:prosecco}: the 
 \For{$k = 1, \ldots, K$}
   \State $\mu_k \gets$ normalized mean of the normalized $z$ of the (non-augmented) labelled samples of class $k$
 \EndFor
-\State \Return $E_1$, $E_2$, $\phi$, $\{\mu_k\}_{k=1}^{K}$ (and $\psi_1$, $\psi_2$ for a missing modality, Section~\ref{sec:missing})
+\State \Return $E_1$, $E_2$, $\phi$, $\{\mu_k\}_{k=1}^{K}$, $\psi_1$, $\psi_2$
 \end{algorithmic}
 \end{algorithm}
 
@@ -147,4 +147,5 @@ the normalized joint embeddings of the (non-augmented) labelled samples of that 
 \begin{equation}
   \hat{y} = \arg\max_{k \in \{1, \ldots, K\}} \cos\big(\phi([E_1(x_1) \Vert E_2(x_2)]), \mu_k\big).
 \end{equation}
-When both modalities are available, only the encoders $E_1$ and $E_2$, the fusion network $\phi$ and the prototypes are used at inference time: the projection heads $g_m$ and the cross-modal heads $h_m$ only serve the training objectives and are discarded, while the modality-specific heads $\psi_m$ are kept to deal with a missing modality at inference time (Section~\ref{sec:missing}). This rule has no additional parameter to learn, which is beneficial when only few labelled samples are available, and it directly exploits the geometrical manifold of the embedding space shaped by the contrastive objectives of both stages.
+%When both modalities are available, only the encoders $E_1$ and $E_2$, the fusion network $\phi$ and the prototypes are used at inference time: the projection heads $g_m$ and the cross-modal heads $h_m$ only serve the training objectives and are discarded, while the modality-specific heads $\psi_m$ are kept to deal with a missing modality at inference time (Section~\ref{sec:missing}). 
+This rule has no additional parameter to learn, which is beneficial when only few labelled samples are available, and it directly exploits the geometrical manifold of the embedding space shaped by the contrastive objectives of both stages.
