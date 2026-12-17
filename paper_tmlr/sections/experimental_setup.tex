@@ -62,7 +62,7 @@ $128\times128$, with 1 channel each, representing an action recognition task wit
 %\subsection{Competing Methods}
 %\label{sec:competitors}
 \textbf{Competing Methods.} We compare \method{} with two groups of approaches. The first group includes supervised baselines trained on the labelled samples only, with the same two-branch ViT backbone adopted by our framework: \textit{SF} (Score Fusion), where each modality has its own classifier and the two predictions are combined via score fusion, and \textit{FC} (Feature Concatenation), where the embeddings of the two modalities are concatenated before a common classifier. Both baselines are trained from scratch and, as a stronger reference, starting from encoders pretrained on each modality with a Masked
-Autoencoder (MAE)~\citep{he2022mae} on the same (unlabelled) training images as recently proposed by~\citet{cai2022semivit} for semi-supervised learning settings with Vision Transformers as backbone.
+Autoencoder (MAE)~\citep{he2022mae} on the same training images, without using their labels, as recently proposed by~\citet{cai2022semivit} for semi-supervised learning settings with Vision Transformers as backbone.
 
 The second group includes semi-supervised approaches. Following the general principle of evaluating each competitor in the setting proposed in its original paper, we consider:
 \begin{comment}

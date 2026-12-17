@@ -228,8 +228,8 @@ def main_table(res):
          "average rank over the same settings (lower is better). $^\\dagger$: our method is better on all the 45 paired split-level results "
          "(exploratory one-sided Wilcoxon signed-rank test, Holm correction, adjusted $p<0.05$; see "
          "Section~\\ref{sec:results}). Initialization of the encoders: "
-         "$^{\\circ}$ from scratch, $^{\\bullet}$ MAE pretraining of each modality on the unlabelled "
-         "training images.}",
+         "$^{\\circ}$ from scratch, $^{\\bullet}$ MAE pretraining of each modality on all the "
+         "training images, without using their labels.}",
          "\\label{tab:main}", "\\setlength{\\tabcolsep}{2.5pt}", "\\resizebox{\\textwidth}{!}{%",
          "\\begin{tabular}{l" + "ccc" * len(DATASETS) + "|cc}", "\\toprule",
          " & " + " & ".join(f"\\multicolumn{{3}}{{c}}{{{name}}}" for _, name in DATASETS) + " & & \\\\",
