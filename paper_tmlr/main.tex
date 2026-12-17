@@ -34,7 +34,7 @@
 \maketitle
 
 \begin{abstract}
-Multi-modal data, i.e., paired views of the same scene acquired by different sensors (e.g., optical and radar images, or colour and depth cameras), are nowadays produced at an unprecedented pace in many application domains.\footnote{The authors used an AI assistant (Claude, Anthropic) to support code development and experiment management, the generation of tables and figures from the experimental results, and the drafting and editing of parts of the text. All research ideas, design choices and claims are the authors' own; all results and text were checked by the authors, who take full responsibility for the content of this paper.}
+Multi-modal data, i.e., paired views of the same scene acquired by different sensors (e.g., optical and radar images, or colour and depth cameras), are nowadays produced at an unprecedented pace in many application domains.
 While the exploitation of such data already poses challenges when large labelled datasets are available, an even more complex scenario arises when only a handful of labelled multi-modal samples can be collected, together with a large amount of unlabelled ones. To cope with this challenging setting, here we introduce \method{} (Prototype-based Semi-supervised Cross-modal Contrastive learning), a two-stage neural framework tailored to
 semi-supervised multi-modal classification in the low-label regime. To this end, \method{} first pretrains one encoder per modality on all the training samples, without using their labels, with a combination of within-modality and cross-modal contrastive learning objectives, so that each encoder learns discriminative features while being aligned with the other modality. Then, the labelled samples are exploited via supervised contrastive losses defined on a joint embedding and on modality-specific embeddings, while the self-supervised objectives are still optimized on the unlabelled samples. Finally, the prediction is performed by assigning each sample to the closest class prototype in the joint embedding space, via a nearest class mean rule.
 We evaluated \method{} on three multi-modal benchmarks, covering indoor scene recognition, remote sensing and human action recognition, under different label budgets. \method{} systematically achieves the best performances in all the considered settings. Our analyses further show that the pretraining stage, and in particular its cross-modal term, is a key component of the framework, and that the pretrained encoders also improve existing semi-supervised approaches on average when used to initialize them. Our code is publicly available at \url{https://anonymous.4open.science/r/ProSeCCo-4DBA/}.
@@ -50,7 +50,7 @@ We evaluated \method{} on three multi-modal benchmarks, covering indoor scene re
 \input{sections/limitations}
 \input{sections/conclusion}
 
-% AI-use disclosure moved back to a first-page footnote (TMLR FAQ), see the abstract
+\noindent \textbf{AI-use disclosure.} The authors used an AI assistant (Claude, Anthropic) to support code development and experiment management, the generation of tables and figures from the experimental results, and the drafting and editing of parts of the text. All research ideas, design choices and claims are the authors' own; all results and text were checked by the authors, who take full responsibility for the content of this paper.
 \input{sections/acknowledgments}
 
 \bibliographystyle{tmlr}
