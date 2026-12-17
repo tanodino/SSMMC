@@ -105,7 +105,7 @@ def per_split_tables():
     res = load("f1_weighted")
     for ds, name in m.DATASETS:
         L = ["\\begin{table}[h]", "\\centering",
-             f"\\caption{{Per-split weighted F1 (\\%) on {name}, for each label budget (5, 25 and 50 labelled samples "
+             f"\\caption{{Per-split weighted F1-Score (\\%) on {name}, for each label budget (5, 25 and 50 labelled samples "
              "per class) and each of the five splits; same runs as Table~\\ref{tab:main}.}",
              f"\\label{{tab:app_split_{ds.split('_')[0].lower()}}}", "\\setlength{\\tabcolsep}{2pt}",
              "\\resizebox{\\textwidth}{!}{%",
@@ -129,7 +129,7 @@ def per_split_tables():
     mono = [(f"V8_MONO_{x}", f"Mono-modal, {m.MOD_NAMES[x]}") for ds, _ in m.DATASETS for x in m.MODALITIES[ds]]
     groups.append(("Mono-modal counterparts (Table~\\ref{tab:multimodal})", mono))
     L = ["\\begin{table}[h]", "\\centering",
-         f"\\caption{{Per-split weighted F1 (\\%) of the analyses with {p} labelled samples per class: ablation "
+         f"\\caption{{Per-split weighted F1-Score (\\%) of the analyses with {p} labelled samples per class: ablation "
          "variants, competing approaches as in Table~\\ref{tab:main} and starting from our pretrained encoders, and mono-modal counterparts "
          "(each mono-modal model only exists on the benchmark of its modality).}",
          "\\label{tab:app_split_5lab}", "\\setlength{\\tabcolsep}{2pt}", "\\resizebox{\\textwidth}{!}{%",
@@ -169,7 +169,7 @@ def inference_table():
             cells[key].append("%.1f%s" % (np.mean(f1), sup) + ("" if key == "ncm" else " (%.1f)" % np.mean(agree)))
     L = ["\\begin{table}[h]", "\\centering",
          "\\caption{Inference rule on the fine-tuned joint embedding $z$ of our framework, 5 labelled samples per class: "
-         "weighted F1 (\\%, mean over the splits) of the nearest class mean rule, of a linear classifier (logistic "
+         "weighted F1-Score (\\%, mean over the splits) of the nearest class mean rule, of a linear classifier (logistic "
          "regression, fixed regularization $C=1$) trained on the labelled samples, and of $k$-NN; in brackets the "
          "percentage of test pairs on which the prediction is identical to the one of the nearest class mean rule. "
          "A superscript gives the number of splits when fewer than 5 are available.}",
@@ -197,7 +197,7 @@ def msc_table():
             rows.append(f"{name} & {perc} & {run} & {float(peak):.1f} & {ep} & {float(final):.1f} \\\\")
     write("app_msc.tex", [
         "\\begin{table}[h]", "\\centering",
-        "\\caption{Training behaviour of \\textit{MSC} (MAE initialization): weighted F1 (\\%) on the test set at its "
+        "\\caption{Training behaviour of \\textit{MSC} (MAE initialization): weighted F1-Score (\\%) on the test set at its "
         "maximum during the training (approximate epoch) and at the last logged epoch (395) of the 400 training epochs. The test F1 is "
         "only read to document the degradation, never for model selection.}",
         "\\label{tab:app_msc}", "\\small",
